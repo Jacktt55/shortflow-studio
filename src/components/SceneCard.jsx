@@ -8,9 +8,10 @@ import {
   Square,
   Trash2,
   TriangleAlert,
+  Sparkles,
   Clapperboard,
 } from "lucide-react";
-import { formatSeconds } from "../utils/pacing.js";
+import { buildCombinedVisualPrompt, formatSeconds } from "../utils/pacing.js";
 
 const ROLE_STYLES = {
   HOOK: "border-amber/40 bg-amber/10 text-amber",
@@ -36,13 +37,7 @@ export default function SceneCard({
 }) {
   const [copied, setCopied] = useState(null);
 
-  const combinedPrompt = [
-    scene.visualPrompt,
-    styleAnchor?.trim(),
-    "9:16 vertical framing",
-  ]
-    .filter(Boolean)
-    .join(" — ");
+  const combinedPrompt = buildCombinedVisualPrompt(scene.visualPrompt, styleAnchor);
 
   const handleCopy = async (key, text) => {
     await onCopy(text);
@@ -53,7 +48,7 @@ export default function SceneCard({
   const roleClass = ROLE_STYLES[scene.role] || ROLE_STYLES.CONTEXT;
 
   return (
-    <article
+    <article id={`scene-card-${scene.sceneId}`}
       className={`animate-fade-up rounded-xl border bg-card p-4 transition-colors ${
         isActive
           ? "border-amber/70 shadow-[0_0_0_1px_rgba(245,158,11,0.4),0_8px_28px_-12px_rgba(245,158,11,0.5)]"
@@ -112,7 +107,39 @@ export default function SceneCard({
           </button>
         </span>
       </div>
-
+      {/* Hook variations for Scene 1 */}
+      {index === 0 && Array.isArray(scene.hookOptions) && scene.hookOptions.length > 0 && (
+      <div className="mb-3 rounded-lg border border-amber/25 bg-amber/[0.04] p-2.5">
+<div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-amber">
+<Sparkles className="h-3.5 w-3.5" />
+Hook Variations (Click to Apply)
+</div>
+<div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
+{scene.hookOptions.map((option, optIdx) => {
+const selected = (scene.voiceover || "").trim() === option.trim();
+return (
+<button
+key={`${optIdx}-${option.slice(0, 16)}`}
+type="button"
+onClick={() => onVoiceoverChange(index, option)}
+aria-pressed={selected}
+className={`rounded-lg border px-2.5 py-2 text-left text-[12px] leading-snug transition-colors ${
+selected
+? "border-amber bg-amber/15 font-medium text-ink"
+: "border-line bg-canvas text-muted hover:border-amber/50 hover:text-ink"
+}`}
+>
+<span className="mb-0.5 block text-[10px] font-bold uppercase tracking-wider text-amber">
+Option {optIdx + 1}
+</span>
+{option}
+</button>
+);
+})}
+</div>
+</div>
+)}
+      
       {/* Editable voiceover */}
       <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">
         Voiceover
