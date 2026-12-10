@@ -1,5 +1,7 @@
 # ShortFlow Studio
 
+**Live:** https://shortflow-studio.vercel.app/
+
 A Retention-Engineered Script-to-Scene & Pacing Workspace for short-form video
 creators (YouTube Shorts, TikTok, Reels). Paste raw news or a rough idea and
 get a high-retention scene blueprint with pacing telemetry, a 30fps timeline,
