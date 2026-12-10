@@ -3,6 +3,8 @@ import {
   Square,
   ClipboardCopy,
   FileJson,
+  FileText,
+  FileSpreadsheet,
   Plus,
   Gauge,
   Timer,
@@ -13,6 +15,13 @@ import {
 } from "lucide-react";
 import SceneCard from "./SceneCard.jsx";
 import { formatClock, formatSeconds } from "../utils/pacing.js";
+const TIMELINE_SEGMENT_STYLES = {
+  HOOK: "border-amber/50 bg-amber/20 text-amber hover:bg-amber/30",
+  CONTEXT: "border-sky-400/50 bg-sky-400/15 text-sky-300 hover:bg-sky-400/25",
+  INSIGHT: "border-emerald/50 bg-emerald/15 text-emerald hover:bg-emerald/25",
+  TWIST: "border-violet-400/50 bg-violet-400/15 text-violet-300 hover:bg-violet-400/25",
+  CTA: "border-rose-400/50 bg-rose-400/15 text-rose-300 hover:bg-rose-400/25",
+};
 
 function Stat({ icon: Icon, label, value, sub, accent }) {
   return (
@@ -44,6 +53,9 @@ export default function RightPanel({
   onStopAudio,
   onCopyTts,
   onExportJson,
+  onExportSrt,
+  onExportCsv,
+  onSelectScene,
   onAddScene,
   onVoiceoverChange,
   onPlayScene,
@@ -159,9 +171,70 @@ export default function RightPanel({
             className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-card-2 px-3.5 text-[13px] font-semibold text-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
           >
             <FileJson className="h-4 w-4" />
-            Export Production JSON
+            Export .JSON
+          </button>
+          <button
+            type="button"
+            onClick={onExportSrt}
+            disabled={scenes.length === 0}
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-card-2 px-3.5 text-[13px] font-semibold text-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <FileText className="h-4 w-4" />
+            Export .SRT
+          </button>
+          <button
+            type="button"
+            onClick={onExportCsv}
+            disabled={scenes.length === 0}
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-card-2 px-3.5 text-[13px] font-semibold text-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <FileSpreadsheet className="h-4 w-4" />
+            Export .CSV
           </button>
         </div>
+        {/* Visual Beat Timeline Bar */}
+        {scenes.length > 0 && (
+          <div className="mt-3 border-t border-line pt-3">
+            <div className="mb-1.5 flex items-center justify-between text-[11px] font-medium text-faint">
+              <span>Visual Beat Timeline Bar</span>
+              <span className="tabular-nums">
+                {formatSeconds(telemetry.totalSec)} total · click a beat to jump
+              </span>
+            </div>
+            <div
+              role="navigation"
+              aria-label="Visual Beat Timeline Bar"
+              className="flex w-full gap-1 rounded-lg border border-line bg-canvas p-1"
+            >
+              {scenes.map((scene, i) => {
+                const segStyle =
+                  TIMELINE_SEGMENT_STYLES[scene.role] ||
+                  TIMELINE_SEGMENT_STYLES.CONTEXT;
+                const isSelected = activeSceneId === scene.sceneId;
+                return (
+                  <button
+                    key={scene.sceneId}
+                    type="button"
+                    onClick={() => onSelectScene(scene.sceneId)}
+                    style={{
+                      flexGrow: Math.max(scene.durationSec, 1),
+                      flexBasis: 0,
+                    }}
+                    title={`Scene ${i + 1} · ${scene.role} (${formatSeconds(scene.startSec)} – ${formatSeconds(scene.endSec)})`}
+                    className={`flex h-8 min-w-[28px] items-center justify-center gap-1 truncate rounded-md border px-1.5 text-[11px] font-bold transition-all ${segStyle} ${
+                      isSelected ? "ring-2 ring-amber/70" : ""
+                    }`}
+                  >
+                    <span>S{i + 1}</span>
+                    <span className="hidden text-[10px] font-medium opacity-80 sm:inline">
+                      {scene.durationSec.toFixed(1)}s
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Scene timeline */}
