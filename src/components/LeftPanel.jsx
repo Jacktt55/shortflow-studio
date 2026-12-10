@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import {
   Check,
   ChevronDown,
+  Eraser,
   FileText,
   Sparkles,
   Wand2,
   Loader2,
 } from "lucide-react";
-import { PRESET_NAMES, SAMPLE_BRIEF } from "../services/generator.js";
+import { PRESET_NAMES, SAMPLE_TEMPLATES, TEMPLATE_NAMES } from "../services/generator.js";
 
 export default function LeftPanel({
   source,
@@ -31,17 +32,26 @@ export default function LeftPanel({
   const charCount = source.length;
   const [presetOpen, setPresetOpen] = useState(false);
   const presetRef = useRef(null);
+  const [templatesOpen, setTemplatesOpen] = useState(false);
+  const templatesRef = useRef(null);
+  const [activeTemplate, setActiveTemplate] = useState(null);
 
-  // Close the custom preset menu on outside tap/click or Escape.
+  // Close the custom menus on outside tap/click or Escape.
   useEffect(() => {
-    if (!presetOpen) return;
+    if (!presetOpen && !templatesOpen) return;
     const onPointerDown = (e) => {
-      if (presetRef.current && !presetRef.current.contains(e.target)) {
+      if (presetOpen && presetRef.current && !presetRef.current.contains(e.target)) {
         setPresetOpen(false);
+      }
+      if (templatesOpen && templatesRef.current && !templatesRef.current.contains(e.target)) {
+        setTemplatesOpen(false);
       }
     };
     const onKeyDown = (e) => {
-      if (e.key === "Escape") setPresetOpen(false);
+      if (e.key === "Escape") {
+        setPresetOpen(false);
+        setTemplatesOpen(false);
+      }
     };
     document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -49,7 +59,7 @@ export default function LeftPanel({
       document.removeEventListener("mousedown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [presetOpen]);
+  }, [presetOpen, templatesOpen]);
 
   const handlePresetChange = (name) => {
     setPreset(name);
@@ -70,19 +80,77 @@ export default function LeftPanel({
         <textarea
           id="source-input"
           value={source}
-          onChange={(e) => setSource(e.target.value)}
+          onChange={(e) => {
+            setSource(e.target.value);
+            setActiveTemplate(null);
+          }}
           placeholder={t("sourcePlaceholder")}
           rows={7}
           className="w-full resize-y rounded-lg border border-line bg-canvas px-3 py-2.5 text-[13.5px] leading-relaxed text-ink placeholder:text-faint focus:border-amber/60 focus:outline-none focus:ring-1 focus:ring-amber/40"
         />
-        <button
-          type="button"
-          onClick={() => setSource(SAMPLE_BRIEF)}
-          className="mt-2 inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-card-2 px-3 text-[12.5px] font-medium text-muted transition-colors hover:border-amber/50 hover:text-ink"
-        >
-          <FileText className="h-3.5 w-3.5" />
-          {t("loadSample")}
-        </button>
+        <div className="mt-2 flex items-start gap-2">
+          {/* Templates dropdown (same custom-menu pattern as Visual Preset). */}
+          <div className="relative flex-1" ref={templatesRef}>
+            <button
+              type="button"
+              onClick={() => setTemplatesOpen((v) => !v)}
+              aria-haspopup="listbox"
+              aria-expanded={templatesOpen}
+              className="flex h-8 w-full items-center justify-between gap-2 rounded-lg border border-line bg-card-2 px-3 text-[12.5px] font-medium text-muted transition-colors hover:border-amber/50 hover:text-ink"
+            >
+              <span className="inline-flex min-w-0 items-center gap-1.5">
+                <FileText className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{activeTemplate || t("templates")}</span>
+              </span>
+              <ChevronDown
+                className={`h-4 w-4 shrink-0 transition-transform ${templatesOpen ? "rotate-180" : ""}`}
+              />
+            </button>
+            {templatesOpen && (
+              <ul
+                role="listbox"
+                className="absolute z-20 mt-1.5 w-full overflow-hidden rounded-lg border border-line bg-card shadow-xl shadow-black/60"
+              >
+                {TEMPLATE_NAMES.map((name) => (
+                  <li key={name}>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={activeTemplate === name}
+                      onClick={() => {
+                        setSource(SAMPLE_TEMPLATES[name]);
+                        setActiveTemplate(name);
+                        setTemplatesOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-[13px] transition-colors hover:bg-white/[0.04] ${
+                        activeTemplate === name
+                          ? "font-semibold text-amber"
+                          : "text-ink"
+                      }`}
+                    >
+                      {name}
+                      {activeTemplate === name && (
+                        <Check className="h-4 w-4 shrink-0" />
+                      )}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setSource("");
+              setActiveTemplate(null);
+            }}
+            disabled={!source}
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-card-2 px-3 text-[12.5px] font-medium text-muted transition-colors hover:border-rose-400/50 hover:text-rose-300 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Eraser className="h-3.5 w-3.5" />
+            {t("clear")}
+          </button>
+        </div>
       </div>
 
       {/* Global style anchor */}

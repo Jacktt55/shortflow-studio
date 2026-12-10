@@ -43,6 +43,28 @@ The method is simple. Pick one task, set a timer for 90 minutes, and work withou
 
 Compare that with a traditional 8-hour day chopped into meetings, messages, and multitasking. Research suggests most people get barely three hours of deep work from it. Three 90-minute cycles deliver four and a half hours of real focus — in less time, with less fatigue. The question isn't how long you sit at your desk. It's how you spend the 90 minutes that count.`;
 
+/** Niche sample briefs for the Templates dropdown. Productivity reuses SAMPLE_BRIEF. */
+export const SAMPLE_TEMPLATES = {
+  Productivity: SAMPLE_BRIEF,
+  "Tech & AI News": `AI coding agents just crossed a line developers have been waiting for. This week, the newest generation of agents shipped features that let them plan, write, test, and fix entire code changes on their own — not one line at a time, but whole pull requests, start to finish. Early benchmarks show the best agents now resolve roughly one in three real-world software issues without human help. That's up from one in twenty just two years ago.
+
+The shift is already visible inside engineering teams. Junior tasks that used to take a day — writing tests, updating dependencies, fixing small bugs — now take minutes of review instead of hours of typing. Senior engineers say their job is moving from writing code to directing agents: describing the goal clearly, then checking the result.
+
+But the same benchmarks carry a warning. Agents still fail silently on tricky problems, inventing confident fixes that look right and break later. The teams getting the most value treat agents like eager juniors: useful, fast, and never left unsupervised. The question isn't whether agents will write your code. It's whether you'll be the one reviewing it — or the one cleaning it up.`,
+  "Crypto / Finance": `Bitcoin ETFs just printed their biggest week in months — and the timing caught everyone off guard. After weeks of heavy outflows, US spot Bitcoin ETFs pulled in over two billion dollars in five trading days, the strongest inflow streak since the funds launched. Bitcoin answered by climbing back above fifty thousand dollars for the first time in weeks.
+
+Analysts point to two drivers. First, the Federal Reserve's latest rate decision removed the worst-case scenario traders feared, and risk appetite returned fast. Second, long-term holders stopped selling. On-chain data shows coins held for over a year barely moved during the entire dip — the selling came almost entirely from traders who bought near the top.
+
+The picture is not all green. Trading volumes are still thin, which means sharp moves in both directions stay likely, and the same ETFs that bought this week sold aggressively last month. But the flow reversal matters: the biggest buyers in the market are pension funds and advisors, not speculators, and they buy slowly on schedules, not on headlines. The question now is whether this is the start of a real trend — or just a bounce inside a longer winter.`,
+  "Myth-Busting": `You only use ten percent of your brain. You've heard it in movies, in self-help books, maybe from a teacher. It's one of the most repeated facts in pop culture — and it's completely false. Brain scans show the truth: even while you sleep, nearly every part of your brain lights up at some point. There is no dark, unused ninety percent waiting to be unlocked.
+
+So where did the myth come from? Most historians trace it to a misquote of psychologist William James, who once wrote that we only use a small part of our mental resources — meaning potential, not brain tissue. Advertisers and movies ran with the literal version because it sells: unlock the hidden ninety percent and become a genius overnight.
+
+Real neuroscience is less dramatic but more interesting. Your brain uses about twenty percent of your body's energy despite being only two percent of its weight. Damage to almost any area causes real problems — proof that every region does something. You already use all of your brain. The real question is how you use it: focused practice, sleep, and repetition beat any mythical shortcut.`,
+};
+
+export const TEMPLATE_NAMES = Object.keys(SAMPLE_TEMPLATES);
+
 const ROLES = ["HOOK", "CONTEXT", "INSIGHT", "TWIST", "CTA"];
 
 const CAMERA_BY_ROLE = {

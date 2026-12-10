@@ -6,6 +6,7 @@ import {
   Check,
   Play,
   Square,
+  Timer,
   Trash2,
   TriangleAlert,
   Sparkles,
@@ -82,6 +83,12 @@ export default function SceneCard({
           <span className="inline-flex items-center gap-1 rounded-full border border-amber/50 bg-amber/10 px-2 py-0.5 text-[11px] font-semibold text-amber">
             <TriangleAlert className="h-3 w-3" />
             {t("voTooLong", { speech: scene.speechSec.toFixed(1), clip: scene.durationSec.toFixed(1) })}
+          </span>
+        )}
+        {scene.durationSec > 6.0 && (
+          <span className="inline-flex items-center gap-1 rounded-full border border-violet-400/50 bg-violet-400/10 px-2 py-0.5 text-[11px] font-semibold text-violet-300">
+            <Timer className="h-3 w-3" />
+            {t("retentionWarning", { d: scene.durationSec.toFixed(1) })}
           </span>
         )}
         <span className="ml-auto flex items-center gap-1">

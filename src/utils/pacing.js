@@ -77,6 +77,114 @@ export function buildSrt(scenes) {
     .join("\n\n");
 }
 
+/**
+ * Split a voiceover into 2–3 word caption cues. A lone 1-word tail cue
+ * borrows a word from the previous cue so no cue is a single word
+ * (unless the whole line is one word).
+ */
+export function splitIntoCues(text, wordsPerCue = 3) {
+  const words = (text || "").trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [];
+  const per = Math.max(2, Math.min(3, wordsPerCue));
+  const cues = [];
+  for (let i = 0; i < words.length; i += per) {
+    cues.push(words.slice(i, i + per));
+  }
+  if (cues.length > 1 && cues[cues.length - 1].length === 1) {
+    cues[cues.length - 1].unshift(cues[cues.length - 2].pop());
+  }
+  return cues.map((c) => c.join(" "));
+}
+
+/**
+ * Build a Shorts-style .srt: 2–3 word cues with proportional timestamps.
+ * Each cue splits its scene's clip window by word count.
+ */
+export function buildShortformSrt(scenes, wordsPerCue = 3) {
+  const entries = [];
+  scenes.forEach((s) => {
+    const cues = splitIntoCues(s.voiceover, wordsPerCue);
+    if (cues.length === 0) return;
+    const totalWords = cues.reduce((sum, c) => sum + countWords(c), 0) || 1;
+    let cursor = s.startSec;
+    cues.forEach((cue) => {
+      const span = (s.durationSec * countWords(cue)) / totalWords;
+      entries.push({ start: cursor, end: cursor + span, text: cue });
+      cursor += span;
+    });
+  });
+  return entries
+    .map(
+      (e, idx) =>
+        `${idx + 1}\n${formatSrtTimestamp(e.start)} --> ${formatSrtTimestamp(e.end)}\n${e.text}`,
+    )
+    .join("\n\n");
+}
+
+/** Tool-specific motion/style tails appended to a combined visual prompt. */
+const AI_TOOL_TAILS = {
+  Universal: "",
+  Veo: "cinematic photorealistic motion, smooth natural camera movement, lifelike detail",
+  Kling: "dynamic motion, high detail, smooth transitions, vivid cinematic look",
+  Runway: "cinematic camera movement, film grain, dramatic lighting, editorial pacing",
+};
+
+/**
+ * Format a scene's visual prompt for a target AI video tool.
+ * Always starts from buildCombinedVisualPrompt so "9:16" is never
+ * duplicated; the tool tail only adds motion/style phrasing.
+ */
+export function formatVisualPromptForTool(visualPrompt, styleAnchor, aiTool) {
+  const base = buildCombinedVisualPrompt(visualPrompt, styleAnchor);
+  const tail = AI_TOOL_TAILS[aiTool] || "";
+  return tail ? `${base} — ${tail}` : base;
+}
+
+/** All scenes' tool-formatted visual prompts as plain text, one block per scene. */
+export function buildAllPromptsText(scenes, styleAnchor, aiTool) {
+  return scenes
+    .map(
+      (s, idx) =>
+        `Scene ${idx + 1} (${s.role}) — ${formatSeconds(s.startSec)}–${formatSeconds(s.endSec)}\n${formatVisualPromptForTool(s.visualPrompt, styleAnchor, aiTool)}`,
+    )
+    .join("\n\n");
+}
+
+/** Build a production sheet (.md) for the whole blueprint. */
+export function buildProductionMarkdown(scenes, telemetry, styleAnchor) {
+  const lines = [];
+  lines.push("# ShortFlow Studio — Production Sheet");
+  lines.push("");
+  lines.push(`- Total words: ${telemetry.totalWords}`);
+  lines.push(
+    `- Estimated speech: ${formatClock(telemetry.speechSec)} (${telemetry.speechSec.toFixed(1)}s at 135 WPM)`,
+  );
+  lines.push(
+    `- Timeline: ${formatSeconds(telemetry.totalSec)} · ${scenes.length} scene${scenes.length === 1 ? "" : "s"}`,
+  );
+  lines.push(`- Hook: ${telemetry.hook.strength} — ${telemetry.hook.reason}`);
+  lines.push("");
+  lines.push("## Scenes");
+  lines.push("");
+  scenes.forEach((s, idx) => {
+    lines.push(
+      `### Scene ${idx + 1} — ${s.role} (${formatSeconds(s.startSec)} – ${formatSeconds(s.endSec)})`,
+    );
+    lines.push("");
+    lines.push(
+      `**Voiceover (${s.words} words, ${s.speechSec.toFixed(1)}s):** ${s.voiceover}`,
+    );
+    lines.push("");
+    lines.push(
+      `**Visual prompt:** ${buildCombinedVisualPrompt(s.visualPrompt, styleAnchor)}`,
+    );
+    lines.push("");
+    lines.push(`**Camera:** ${s.cameraDirection}`);
+    lines.push("");
+  });
+  return lines.join("\n");
+}
+
 function escapeCsvCell(value) {
   const str = String(value ?? "");
   if (/[",\n\r]/.test(str)) {
