@@ -7,7 +7,7 @@ import {
   Wand2,
   Loader2,
 } from "lucide-react";
-import { PRESET_NAMES, SAMPLE_BRIEF, VISUAL_PRESETS } from "../services/generator.js";
+import { PRESET_NAMES, SAMPLE_BRIEF } from "../services/generator.js";
 
 export default function LeftPanel({
   source,
@@ -75,14 +75,7 @@ export default function LeftPanel({
         />
         <button
           type="button"
-          onClick={() => {
-            setSource(SAMPLE_BRIEF);
-            if (!styleAnchor.trim()) {
-              setStyleAnchor(
-                VISUAL_PRESETS[preset] || VISUAL_PRESETS["Cinematic 9:16 Realism"],
-              );
-            }  
-            }}
+          onClick={() => setSource(SAMPLE_BRIEF)}
           className="mt-2 inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-card-2 px-3 text-[12.5px] font-medium text-muted transition-colors hover:border-amber/50 hover:text-ink"
         >
           <FileText className="h-3.5 w-3.5" />

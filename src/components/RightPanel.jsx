@@ -171,7 +171,7 @@ export default function RightPanel({
             className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-card-2 px-3.5 text-[13px] font-semibold text-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
           >
             <FileJson className="h-4 w-4" />
-            Export .JSON
+            Export Production JSON
           </button>
           <button
             type="button"

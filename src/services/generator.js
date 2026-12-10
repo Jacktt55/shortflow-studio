@@ -362,6 +362,21 @@ function buildHookVariations(primaryHook, source, language) {
 
   const stripTrailingPunct = (s) => s.replace(/[.!?]+$/, "").trim();
   const cleanBase = stripTrailingPunct(base);
+  // Only embed the hook's own words into the Indonesian variant when
+  // those words are actually Indonesian; otherwise use a fully
+  // Indonesian template so English source words never leak into it.
+  const baseWords = cleanBase
+    .split(/\s+/)
+    .slice(0, 4)
+    .join(" ")
+    .toLowerCase()
+    // Drop a dangling function word at the end of the slice so the
+    // embedded phrase reads cleanly ("...tidak bekerja dengan ini" → "...tidak bekerja ini").
+    .replace(/\s+(dengan|yang|dan|di|ke|dari|untuk|adalah)$/, "");
+  const baseWordsAreIndonesian =
+    /\b(yang|dan|tidak|bukan|untuk|kamu|otak|kenapa|fakta|ini|itu|dengan|adalah|bisa|kerja|fokus|pola|cara|jam|menit|hasil)\b/i.test(
+      baseWords,
+    );
 
   const candidates = isIndonesian
     ? [
@@ -369,9 +384,9 @@ function buildHookVariations(primaryHook, source, language) {
         keyNumber
           ? `Kenapa aturan ${keyNumber} ini diam-diam mengubah segalanya?`
           : "Kenapa cara lama ini diam-diam bikin hasilmu mentok?",
-        cleanBase
-          ? `Berhenti menebak — fakta soal ${cleanBase.split(/\s+/).slice(0, 4).join(" ").toLowerCase()} ini mengejutkan.`
-          : "Berhenti asal kerja keras — ada pola tersembunyi di sini.",
+        cleanBase && baseWordsAreIndonesian
+          ? `Berhenti menebak — fakta soal ${baseWords} ini mengejutkan.`
+          : "Berhenti asal tebak — ada pola tersembunyi yang mengubah segalanya.",
       ]
     : [
         base,
@@ -379,7 +394,7 @@ function buildHookVariations(primaryHook, source, language) {
           ? `Why does a ${keyNumber.replace(/s$/, "")} approach beat brute-force effort?`
           : "Why does trying harder actually backfire right when it counts?",
         keyNumber
-          ? `Stop forcing it — ${keyNumber} is what actually drives results.`
+          ? `Stop forcing it — ${keyNumber.replace(/s$/, "")} is what actually drives results.`
           : "Stop guessing: the real mechanism works completely backwards.",
       ];
 
@@ -662,7 +677,7 @@ export function generateHeuristic({
 }
 
 /** Normalise + validate scenes coming back from an LLM. */
-function normaliseScenes(raw, fallbackScenes) {
+function normaliseScenes(raw, fallbackScenes, language = "English") {
   if (!Array.isArray(raw) || raw.length === 0) return null;
   const scenes = [];
   for (let i = 0; i < raw.length; i++) {
@@ -700,7 +715,7 @@ function normaliseScenes(raw, fallbackScenes) {
   if (rawHookOpts.length >= 3) {
     scenes[0].hookOptions = rawHookOpts.slice(0, 3);
   } else {
-    scenes[0].hookOptions = buildHookVariations(scenes[0].voiceover, "", "English");
+    scenes[0].hookOptions = buildHookVariations(scenes[0].voiceover, "", language);
   }
   scenes[scenes.length - 1].role = "CTA";
   return ensureUniqueVisuals(scenes);
@@ -819,7 +834,7 @@ export async function generateBlueprint({
     } else {
       return heuristicResult();
     }
-    const scenes = normaliseScenes(raw);
+    const scenes = normaliseScenes(raw, null, language);
     if (!scenes) throw new Error("LLM returned unusable scenes.");
     return { scenes, engine: engineConfig.provider, notice: null };
   } catch (err) {
