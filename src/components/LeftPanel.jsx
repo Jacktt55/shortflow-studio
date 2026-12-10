@@ -7,7 +7,7 @@ import {
   Wand2,
   Loader2,
 } from "lucide-react";
-import { PRESET_NAMES, SAMPLE_BRIEF } from "../services/generator.js";
+import { PRESET_NAMES, SAMPLE_BRIEF, VISUAL_PRESETS } from "../services/generator.js";
 
 export default function LeftPanel({
   source,
@@ -75,7 +75,14 @@ export default function LeftPanel({
         />
         <button
           type="button"
-          onClick={() => setSource(SAMPLE_BRIEF)}
+          onClick={() => {
+            setSource(SAMPLE_BRIEF);
+            if (!styleAnchor.trim()) {
+              setStyleAnchor(
+                VISUAL_PRESETS[preset] || VISUAL_PRESETS["Cinematic 9:16 Realism"],
+              );
+            }  
+            }}
           className="mt-2 inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-card-2 px-3 text-[12.5px] font-medium text-muted transition-colors hover:border-amber/50 hover:text-ink"
         >
           <FileText className="h-3.5 w-3.5" />
@@ -89,13 +96,13 @@ export default function LeftPanel({
           <Sparkles className="h-3.5 w-3.5 text-amber" />
           Global Visual / Style Anchor
         </label>
-        <input
+        <textarea
           id="style-anchor"
-          type="text"
+          rows={2}
           value={styleAnchor}
           onChange={(e) => setStyleAnchor(e.target.value)}
           placeholder="e.g., Warm cinematic lighting, shallow depth of field, modern minimalist aesthetic, consistent deep slate and amber color grade"
-          className="w-full rounded-lg border border-line bg-canvas px-3 py-2.5 text-[13px] text-ink placeholder:text-faint focus:border-amber/60 focus:outline-none focus:ring-1 focus:ring-amber/40"
+          className="w-full  resize-y rounded-lg border border-line bg-canvas px-3 py-2.5 text-[13px] leading-relaxed text-ink placeholder:text-faint focus:border-amber/60 focus:outline-none focus:ring-1 focus:ring-amber/40"
         />
         <p className="mt-2 text-[12px] leading-relaxed text-faint">
           Automatically injected into every scene&rsquo;s visual prompt, so the
