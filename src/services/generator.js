@@ -2,10 +2,11 @@
  * ShortFlow Studio — scene generator service.
  *
  * Two paths, one contract: both return
- *   { scenes: Scene[], engine: 'heuristic' | 'gemini' | 'openai', notice?: string }
+ *   { scenes: Scene[], engine: 'heuristic' | 'gemini' | 'openai' | 'openrouter', notice?: string }
  * where Scene = { sceneId, role, voiceover, visualPrompt, cameraDirection }.
  *
- * - LLM path: calls Gemini (gemini-3.5-flash) or OpenAI chat completions
+ * - LLM path: calls Gemini (gemini-3.5-flash), OpenAI chat completions,
+ *   or OpenRouter chat completions (OpenAI-compatible)
  *   with the exact retention-director system instruction. Any parse or
  *   API error falls back to the heuristic engine with a notice.
  * - Heuristic path (default): deterministic sentence chunking into
@@ -791,6 +792,59 @@ async function callOpenAI({ apiKey, model, source, targetDuration, maxClip, lang
 }
 
 /**
+ * Parse LLM output that should be a JSON object. Tries a direct parse
+ * first, then extracts the first {...} block — some OpenRouter models
+ * wrap the JSON in prose or reasoning text.
+ */
+function parseScenesJson(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    const start = text.indexOf("{");
+    const end = text.lastIndexOf("}");
+    if (start === -1 || end <= start) throw new Error("No JSON object in model output.");
+    return JSON.parse(text.slice(start, end + 1));
+  }
+}
+
+async function callOpenRouter({ apiKey, model, source, targetDuration, maxClip, language }) {
+  const sceneCount = Math.max(3, Math.min(10, Math.round(targetDuration / 7.5)));
+  const userPrompt = [
+    `Target duration: ${targetDuration}s. Max clip length: ${maxClip}s.`,
+    `Aim for about ${sceneCount} scenes. Language of the voiceover: ${language}.`,
+    `Return ONLY a JSON object with this shape: {"scenes": [{"role": "HOOK|CONTEXT|INSIGHT|TWIST|CTA", "voiceover": "...", "visualPrompt": "...", "cameraDirection": "..."}]}.`,
+    `Source material:\n${source}`,
+  ].join("\n\n");
+
+  const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`,
+      "HTTP-Referer": "https://shortflow-studio.vercel.app/",
+      "X-Title": "ShortFlow Studio",
+    },
+    body: JSON.stringify({
+      model,
+      messages: [
+        { role: "system", content: RETENTION_SYSTEM_PROMPT },
+        { role: "user", content: userPrompt },
+      ],
+      response_format: { type: "json_object" },
+      temperature: 0.7,
+      max_tokens: 4096,
+    }),
+  });
+  if (!res.ok) {
+    throw new Error(`OpenRouter API error: ${res.status} ${res.statusText}`);
+  }
+  const data = await res.json();
+  const text = data?.choices?.[0]?.message?.content || "";
+  const parsed = parseScenesJson(text);
+  return parsed?.scenes || parsed;
+}
+
+/**
  * Main entry point. Reads the stored engine config, tries the LLM path
  * when a key is configured, and falls back to the heuristic engine on
  * any failure (with a non-blocking notice explaining what happened).
@@ -826,6 +880,16 @@ export async function generateBlueprint({
       raw = await callOpenAI({
         apiKey: engineConfig.openaiKey,
         model: engineConfig.openaiModel || "gpt-4o-mini",
+        source,
+        targetDuration,
+        maxClip,
+        language,
+      });
+    } else if (engineConfig.provider === "openrouter") {
+      if (!engineConfig.openrouterKey) throw new Error("OpenRouter API key is not set.");
+      raw = await callOpenRouter({
+        apiKey: engineConfig.openrouterKey,
+        model: engineConfig.openrouterModel || "google/gemma-4-26b-a4b-it:free",
         source,
         targetDuration,
         maxClip,

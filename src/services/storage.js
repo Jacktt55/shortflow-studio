@@ -52,7 +52,7 @@ export function deleteProjectFromHistory(id) {
 export function loadEngineConfig() {
   try {
     const raw = localStorage.getItem(ENGINE_KEY);
-    if (!raw) return { provider: "heuristic", geminiKey: "", geminiModel: "gemini-3.5-flash", openaiKey: "", openaiModel: "gpt-4o-mini" };
+    if (!raw) return { provider: "heuristic", geminiKey: "", geminiModel: "gemini-3.5-flash", openaiKey: "", openaiModel: "gpt-4o-mini", openrouterKey: "", openrouterModel: "google/gemma-4-26b-a4b-it:free" };
     const parsed = JSON.parse(raw);
     // gemini-2.5-flash was retired by Google ("no longer available to new
     // users", HTTP 404) — migrate stored configs to the working model.
@@ -64,9 +64,11 @@ export function loadEngineConfig() {
       geminiModel,
       openaiKey: parsed.openaiKey || "",
       openaiModel: parsed.openaiModel || "gpt-4o-mini",
+      openrouterKey: parsed.openrouterKey || "",
+      openrouterModel: parsed.openrouterModel || "google/gemma-4-26b-a4b-it:free",
     };
   } catch {
-    return { provider: "heuristic", geminiKey: "", geminiModel: "gemini-3.5-flash", openaiKey: "", openaiModel: "gpt-4o-mini" };
+    return { provider: "heuristic", geminiKey: "", geminiModel: "gemini-3.5-flash", openaiKey: "", openaiModel: "gpt-4o-mini", openrouterKey: "", openrouterModel: "google/gemma-4-26b-a4b-it:free" };
   }
 }
 
@@ -79,7 +81,7 @@ export function saveEngineConfig(config) {
 }
 
 export function clearEngineKeys() {
-  saveEngineConfig({ provider: "heuristic", geminiKey: "", geminiModel: "gemini-3.5-flash", openaiKey: "", openaiModel: "gpt-4o-mini" });
+  saveEngineConfig({ provider: "heuristic", geminiKey: "", geminiModel: "gemini-3.5-flash", openaiKey: "", openaiModel: "gpt-4o-mini", openrouterKey: "", openrouterModel: "google/gemma-4-26b-a4b-it:free" });
 }
 
 /** Human-readable label for the currently active engine. */
@@ -87,6 +89,7 @@ export function engineLabel(config) {
   if (!config) return "Built-in Heuristic Engine";
   if (config.provider === "gemini" && config.geminiKey) return `Gemini · ${config.geminiModel || "gemini-3.5-flash"}`;
   if (config.provider === "openai" && config.openaiKey) return `OpenAI · ${config.openaiModel || "gpt-4o-mini"}`;
+  if (config.provider === "openrouter" && config.openrouterKey) return `OpenRouter · ${config.openrouterModel || "google/gemma-4-26b-a4b-it:free"}`;
   if (config.provider !== "heuristic") return "Built-in Heuristic Engine (key missing)";
   return "Built-in Heuristic Engine";
 }

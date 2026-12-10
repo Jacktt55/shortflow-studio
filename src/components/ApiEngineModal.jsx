@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { X, KeyRound, ShieldCheck, Cpu, Sparkles, Trash2 } from "lucide-react";
+import { X, KeyRound, ShieldCheck, Cpu, Sparkles, Route, Trash2 } from "lucide-react";
 
 export default function ApiEngineModal({ open, config, onClose, onSave }) {
   const [local, setLocal] = useState(config);
@@ -14,7 +14,7 @@ export default function ApiEngineModal({ open, config, onClose, onSave }) {
   };
 
   const handleClearKeys = () => {
-    set({ geminiKey: "", openaiKey: "" });
+    set({ geminiKey: "", openaiKey: "", openrouterKey: "" });
   };
 
   return (
@@ -42,11 +42,12 @@ export default function ApiEngineModal({ open, config, onClose, onSave }) {
         </div>
 
         {/* Provider selector */}
-        <div className="mb-4 grid grid-cols-3 gap-2">
+        <div className="mb-4 grid grid-cols-2 gap-2">
           {[
             { id: "heuristic", label: "Built-in", icon: Cpu, hint: "No key needed" },
             { id: "gemini", label: "Gemini", icon: Sparkles, hint: "3.5 Flash" },
             { id: "openai", label: "OpenAI", icon: Sparkles, hint: "Chat API" },
+            { id: "openrouter", label: "OpenRouter", icon: Route, hint: "Free models" },
           ].map(({ id, label, icon: Icon, hint }) => (
             <button
               key={id}
@@ -140,6 +141,44 @@ export default function ApiEngineModal({ open, config, onClose, onSave }) {
             <p className="text-[12px] leading-relaxed text-faint">
               Calls the OpenAI chat completions API directly from your browser
               with JSON mode. If the call fails, ShortFlow falls back to the
+              built-in engine automatically.
+            </p>
+          </div>
+        )}
+
+        {local.provider === "openrouter" && (
+          <div className="mb-4 flex flex-col gap-3">
+            <div>
+              <label htmlFor="openrouter-model" className="mb-1.5 block text-[12px] font-medium text-muted">
+                Model
+              </label>
+              <input
+                id="openrouter-model"
+                type="text"
+                value={local.openrouterModel}
+                onChange={(e) => set({ openrouterModel: e.target.value })}
+                className="h-9 w-full rounded-lg border border-line bg-canvas px-3 text-[13px] text-ink focus:border-amber/60 focus:outline-none focus:ring-1 focus:ring-amber/40"
+              />
+            </div>
+            <div>
+              <label htmlFor="openrouter-key" className="mb-1.5 block text-[12px] font-medium text-muted">
+                OpenRouter API Key
+              </label>
+              <input
+                id="openrouter-key"
+                type="password"
+                autoComplete="off"
+                value={local.openrouterKey}
+                onChange={(e) => set({ openrouterKey: e.target.value })}
+                placeholder="sk-or-..."
+                className="h-9 w-full rounded-lg border border-line bg-canvas px-3 text-[13px] text-ink placeholder:text-faint focus:border-amber/60 focus:outline-none focus:ring-1 focus:ring-amber/40"
+              />
+            </div>
+            <p className="text-[12px] leading-relaxed text-faint">
+              Calls the OpenRouter chat completions API directly from your
+              browser with JSON mode. The default model is free (models ending
+              in :free cost nothing); you can type any other OpenRouter model
+              ID instead. If the call fails, ShortFlow falls back to the
               built-in engine automatically.
             </p>
           </div>
