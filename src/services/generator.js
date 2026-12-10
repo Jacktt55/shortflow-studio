@@ -51,45 +51,268 @@ const CAMERA_BY_ROLE = {
   CTA: ["static medium shot, subject faces camera", "slow push-in as the subject points toward the viewer"],
 };
 
+/**
+ * Capitalise the first letter of a beat, but only when the first word is
+ * entirely lowercase — camelCase names such as iPhone are left alone.
+ * Used so a beat created by splitting a sentence reads as a fresh
+ * sentence start instead of a lowercase continuation fragment.
+ */
+function capitalizeFirst(text) {
+  if (!text) return text;
+  const firstWord = text
+    .trim()
+    .split(/\s+/)[0]
+    ?.replace(/[.,;:!?]+$/, "");
+  if (!/^[a-z]+$/.test(firstWord || "")) return text;
+  return text.replace(/^[a-z]/, (ch) => ch.toUpperCase());
+}
+
+/**
+ * Content cues: a voiceover keyword maps to a concrete visual subject.
+ * Order matters — visualFor() takes the FIRST match, so expressive
+ * rhetorical cues come first, then topic cues, then the broad data cue
+ * (any digit) last. English + Indonesian keywords; all visuals are
+ * neutral and general-purpose.
+ */
 const VISUAL_CUES = [
   {
-    test: /\b(\d|percent|%|study|studies|research|survey|data|found|shows?|reveals?)\b/i,
-    visual:
-      "Subject gestures toward a clean floating infographic panel, key figures highlighted in amber, focused and confident expression",
-  },
-  {
-    test: /\b(question|why|how|what if|did you know)\b/i,
+    test: /\b(question|why|how|what if|did you know|kenapa|bagaimana|apakah)\b/i,
     visual:
       "Character raises one eyebrow and leans toward the camera, hand cupped to ear, curious and challenging expression",
   },
   {
-    test: /\b(warning|risk|danger|careful|never|stop|trap|scam)\b/i,
+    test: /\b(warning|risk|danger|careful|never|stop|trap|scam|bahaya|hati-hati|jangan|awas)\b/i,
     visual:
       "Character holds up a flat palm in a stop gesture, tense shoulders, sweat drop, amber warning glow pulsing behind",
   },
   {
-    test: /\b(secret|truth|hidden|nobody|reveals?|actually)\b/i,
+    test: /\b(secret|truth|hidden|nobody|reveals?|actually|rahasia|tersembunyi|fakta)\b/i,
     visual:
       "Character leans in conspiratorially, finger to lips, then points at the viewer, sly knowing smile",
   },
   {
-    test: /\b(win|wins|won|victory|success|breakthrough|achieved|first)\b/i,
+    test: /\b(win|wins|won|victory|success|breakthrough|achieved|first|menang|berhasil|sukses|pertama)\b/i,
     visual:
       "Character throws both arms up in triumph, wide grin, bright sparks bursting behind, camera slightly low to make the moment feel big",
   },
   {
-    test: /\b(next|future|coming|will|predict|expect)\b/i,
+    test: /\b(next|future|coming|will|predict|expect|selanjutnya|masa depan|nanti|akan)\b/i,
     visual:
       "Character points toward a glowing horizon line with two diverging arrows, thoughtful gaze, wind ruffling the scene",
   },
+  {
+    test: /\b(brain|otak|mind|pikiran|neural|think|berpikir|focus|fokus|concentration|konsentrasi|attention|perhatian)\b/i,
+    visual:
+      "Close-up of a glowing brain model with pulsing neural paths, soft blue light in a dark studio, subject deep in thought",
+  },
+  {
+    test: /\b(clock|jam|timer|minutes?|menit|hours?|deadline|schedule|jadwal|detik)\b/i,
+    visual:
+      "Large wall clock with a sweeping second hand fills the frame, warm light shifting as time passes, a small countdown timer glowing beside it",
+  },
+  {
+    test: /\b(desk|meja|work|kerja|office|kantor|meetings?|rapat|email|tasks?|tugas|projects?|proyek|laptop|multitasking)\b/i,
+    visual:
+      "Subject at a tidy desk with a laptop, notebook and coffee cup, soft window light, calm and focused",
+  },
+  {
+    test: /\b(break|istirahat|walk|jalan|stretch|peregangan|rest|recovery|pulih|nap)\b/i,
+    visual:
+      "Subject stretches by a bright window with plants, calm morning light, slow relaxed movement",
+  },
+  {
+    test: /\b(energy|energi|tired|lelah|fatigue|drain|exhausted|capek|dips?|turun)\b/i,
+    visual:
+      "Subject glances at a simple energy meter draining on screen, room light dimming slightly, thoughtful expression",
+  },
+  {
+    test: /\b(phone|ponsel|hp|screen|layar|notification|notifikasi|app|aplikasi)\b/i,
+    visual:
+      "Phone glows in the subject's hand, soft notification light on their face, dark room with a single warm lamp",
+  },
+  {
+    test: /\b(books?|buku|read|baca|reading|library|perpustakaan)\b/i,
+    visual:
+      "Open book under a warm desk lamp, subject turning a page slowly, quiet evening study mood",
+  },
+  {
+    test: /\b(food|makan|cook|masak|kitchen|dapur|recipe|resep)\b/i,
+    visual:
+      "Subject in a bright kitchen with fresh ingredients on the counter, morning light, chopping board and herbs in frame",
+  },
+  {
+    test: /\b(exercise|olahraga|workout|run|running|lari|gym|fitness|health|sehat|athlete|atlet|sprint)\b/i,
+    visual:
+      "Subject jogging on a park path at sunrise, steady breathing, trees and soft golden light",
+  },
+  {
+    test: /\b(\d|percent|%|study|studies|research|survey|data|found|shows?|reveals?|penelitian|survei)\b/i,
+    visual:
+      "Subject gestures toward a clean floating infographic panel, key figures highlighted in amber, focused and confident expression",
+  },
 ];
 
+/**
+ * Rotating fallback poses for voiceovers that match no cue. There is no
+ * single default any more — each entry is a distinct pose + environment,
+ * so two "neutral" scenes never share the same visual text.
+ */
+const FALLBACK_VISUALS = [
+  "Character leans forward toward the camera with open hands, engaged and direct, soft key light against a dark studio backdrop",
+  "Character walks slowly across the frame gesturing to the side, bright modern loft with large windows behind",
+  "Character sits at a desk tapping a pen thoughtfully, warm lamp glow and tidy notebooks in the background",
+  "Character stands beside a whiteboard pointing at a blank section, clean office light, calm and focused",
+  "Character holds a mug with both hands, relaxed posture by a sunlit window, plants in the soft-focus background",
+  "Character gestures with both hands as if weighing two options, neutral grey studio wall, even soft lighting",
+  "Character nods thoughtfully with arms crossed, standing in a bright hallway with gentle depth of field",
+  "Character sketches a simple diagram in the air with one finger, warm amber accent light, dark minimal background",
+  "Character looks up from a notebook with a sudden realisation, desk lamp glow, quiet evening study mood",
+  "Character counts points on their fingers one by one, standing in a bright kitchen, morning light through the window",
+];
+
+/** All candidate visuals for a voiceover, most relevant first:
+ * every matching cue in cue order, then the fallback pool. */
+function visualCandidates(text) {
+  const matches = VISUAL_CUES.filter((c) => c.test.test(text)).map(
+    (c) => c.visual,
+  );
+  return [...matches, ...FALLBACK_VISUALS];
+}
+
+/**
+ * First matching cue for the voiceover; when nothing matches, a
+ * fallback pose rotated by scene index so neutral scenes still differ.
+ */
 function visualFor(text, role, index) {
-  const cue = VISUAL_CUES.find((c) => c.test.test(text));
-  const base =
-    cue?.visual ||
-    "Character stands center frame with open, expressive posture, shifting weight and gesturing naturally as they speak";
-  return base;
+  const match = VISUAL_CUES.find((c) => c.test.test(text));
+  if (match) return match.visual;
+  return FALLBACK_VISUALS[index % FALLBACK_VISUALS.length];
+}
+
+/**
+ * Hard guarantee: every scene in a blueprint gets a unique visual
+ * prompt. A duplicate is replaced with the next unused candidate for
+ * that scene (another matching cue first, then fallback poses), so the
+ * rule holds even when the source repeats itself. Deterministic.
+ */
+function ensureUniqueVisuals(scenes) {
+  const used = new Set();
+  for (let i = 0; i < scenes.length; i++) {
+    const scene = scenes[i];
+    if (!used.has(scene.visualPrompt)) {
+      used.add(scene.visualPrompt);
+      continue;
+    }
+    const candidates = visualCandidates(scene.voiceover);
+    const start = candidates.indexOf(scene.visualPrompt);
+    let replacement = null;
+    for (let k = 1; k <= candidates.length; k++) {
+      const cand = candidates[(start + k) % candidates.length];
+      if (!used.has(cand)) {
+        replacement = cand;
+        break;
+      }
+    }
+    if (!replacement) {
+      // Every candidate is taken (only possible with more scenes than
+      // candidates of identical text): keep uniqueness with a numbered
+      // pool variant rather than ever emitting a duplicate.
+      let n = 2;
+      do {
+        replacement = `${FALLBACK_VISUALS[i % FALLBACK_VISUALS.length]} — variation ${n++}`;
+      } while (used.has(replacement));
+    }
+    scene.visualPrompt = replacement;
+    used.add(replacement);
+  }
+  return scenes;
+}
+
+/**
+ * Split one beat into two at the cleanest seam near the middle:
+ * a sentence boundary first, then a clause comma, then a conjunction
+ * — never a raw word cut. The second half is capitalised so it reads
+ * as a fresh sentence start.
+ */
+function splitBeatInHalf(beat) {
+  const words = beat.split(/\s+/).filter(Boolean);
+  const target = Math.ceil(words.length / 2);
+  const cuts = [];
+  for (let j = 2; j <= words.length - 2; j++) cuts.push(j);
+  cuts.sort((a, b) => Math.abs(a - target) - Math.abs(b - target));
+  const sentenceCut = cuts.find((j) => /[.!?]["')\]]*$/.test(words[j - 1]));
+  const clauseCut = cuts.find(
+    (j) =>
+      /[,;:]$/.test(words[j - 1]) ||
+      /^(and|but|so|then|while|when)$/i.test(words[j]),
+  );
+  const cut = sentenceCut ?? clauseCut ?? target;
+  return [
+    words.slice(0, cut).join(" "),
+    capitalizeFirst(words.slice(cut).join(" ")),
+  ];
+}
+
+/**
+ * Cut a long first beat into [hook, rest] where the hook stays under
+ * 12 spoken words and the rest starts a clean beat (>= 4 spoken words,
+ * capitalised). Preference order: first complete sentence, then a
+ * clause seam, then a word-count cut with a capitalised rest.
+ * Returns [beat, null] when no cut is needed.
+ */
+function cutHook(beat) {
+  if (countWords(beat) <= 11) return [beat, null];
+  // (a) First complete sentence when it fits.
+  const sentences = splitSentences(beat);
+  if (sentences.length > 1 && countWords(sentences[0]) <= 11) {
+    return [sentences[0], sentences.slice(1).join(" ")];
+  }
+  const words = beat.split(/\s+/).filter(Boolean);
+  const spokenPrefix = (j) => countWords(words.slice(0, j).join(" "));
+  const spokenRest = (j) => countWords(words.slice(j).join(" "));
+  // (b) Clause seam: sentence end, comma/semicolon, or conjunction —
+  // prefix <= 11 spoken words, rest >= 4 spoken words.
+  const seams = [];
+  for (let j = 2; j <= words.length - 2; j++) {
+    if (spokenPrefix(j) > 11 || spokenRest(j) < 4) continue;
+    const prev = words[j - 1];
+    const next = words[j];
+    let rank = -1;
+    if (/[.!?]["')\]]*$/.test(prev)) rank = 0;
+    else if (/[,;:]$/.test(prev)) rank = 1;
+    else if (/^(and|but|so|then|while|when)$/i.test(next)) rank = 2;
+    if (rank >= 0) seams.push({ j, rank, prefix: spokenPrefix(j) });
+  }
+  seams.sort((a, b) => a.rank - b.rank || b.prefix - a.prefix);
+  if (seams.length > 0) {
+    const { j } = seams[0];
+    return [
+      words.slice(0, j).join(" "),
+      capitalizeFirst(words.slice(j).join(" ")),
+    ];
+  }
+  // (c) Fallback: cut at 11 spoken words, leaving >= 4 for the rest
+  // (shorten the hook when the beat is only just over the limit).
+  const total = countWords(beat);
+  const targetPrefix = Math.min(11, total - 4);
+  let cut = words.length;
+  for (let j = 2; j < words.length; j++) {
+    if (spokenPrefix(j) >= targetPrefix) {
+      cut = j;
+      break;
+    }
+  }
+  let hookWords = words.slice(0, cut);
+  while (
+    hookWords.length > 1 &&
+    /^[\p{P}]+$/u.test(hookWords[hookWords.length - 1])
+  ) {
+    hookWords.pop();
+  }
+  return [
+    hookWords.join(" "),
+    capitalizeFirst(words.slice(cut).join(" ")),
+  ];
 }
 
 function cameraFor(role, index) {
@@ -119,7 +342,9 @@ function chunkWords(words, minWords, maxWords) {
     chunks.push(words.slice(i, i + take).join(" "));
     i += take;
   }
-  return chunks;
+  // Continuation chunks open a new scene beat, so they must read as a
+  // sentence start — never a lowercase mid-sentence fragment.
+  return chunks.map((c, idx) => (idx === 0 ? c : capitalizeFirst(c)));
 }
 
 /**
@@ -229,28 +454,15 @@ export function generateHeuristic({
       }
     });
     if (longestWords < 16) break;
-    const words = beats[longestIdx].split(/\s+/);
-    const half = Math.ceil(words.length / 2);
-    beats.splice(
-      longestIdx,
-      1,
-      words.slice(0, half).join(" "),
-      words.slice(half).join(" "),
-    );
+    const [first, second] = splitBeatInHalf(beats[longestIdx]);
+    beats.splice(longestIdx, 1, first, second);
   }
 
-  // 3. Shape Scene 1 into a sub-12-word hook.
-  const firstWords = beats[0].split(/\s+/);
-  if (firstWords.length > 11) {
-    let cut = 11;
-    for (let j = 10; j >= 7; j--) {
-      if (/[,;:]$/.test(firstWords[j])) {
-        cut = j + 1;
-        break;
-      }
-    }
-    const hook = firstWords.slice(0, cut).join(" ");
-    const rest = firstWords.slice(cut).join(" ");
+  // 3. Shape Scene 1 into a sub-12-word hook. The cut happens at a
+  // sentence (or clause) boundary, never mid-sentence — the remainder
+  // must start a clean beat, never a leftover fragment.
+  if (countWords(beats[0]) > 11) {
+    const [hook, rest] = cutHook(beats[0]);
     beats[0] = hook;
     if (rest) beats.splice(1, 0, rest);
   }
@@ -288,6 +500,38 @@ export function generateHeuristic({
     }
   }
 
+  // 3d. Fragment repair (safety net): no beat after the hook may start
+  // with a leftover fragment — a lone "word." prefix or a lowercase
+  // continuation of a split sentence. Fold the fragment back into the
+  // previous beat when it fits (the hook stays under 12 words);
+  // otherwise capitalise the beat start so it still reads as a fresh
+  // sentence.
+  for (let i = 1; i < beats.length; i++) {
+    const sentences = splitSentences(beats[i]);
+    if (sentences.length < 2) {
+      if (/^[a-z]/.test(beats[i].trim())) beats[i] = capitalizeFirst(beats[i]);
+      continue;
+    }
+    const first = sentences[0];
+    const startsLowercase = /^[a-z]/.test(beats[i].trim());
+    const loneWordPrefix = countWords(first) < 3;
+    if (!startsLowercase && !loneWordPrefix) continue;
+    const prev = beats[i - 1];
+    const limit = i - 1 === 0 ? 11 : 22;
+    if (loneWordPrefix && countWords(prev) + countWords(first) <= limit) {
+      beats[i - 1] = `${prev} ${first}`;
+      const rest = beats[i].slice(first.length).trim();
+      if (rest) {
+        beats[i] = capitalizeFirst(rest);
+      } else {
+        beats.splice(i, 1);
+        i--;
+      }
+    } else if (startsLowercase) {
+      beats[i] = capitalizeFirst(beats[i]);
+    }
+  }
+
   // 4. Assign roles: HOOK → CONTEXT → TWIST (mid) → INSIGHT → CTA.
   const n = beats.length;
   const twistIdx = n >= 5 ? Math.floor(n * 0.55) : 2;
@@ -319,7 +563,7 @@ export function generateHeuristic({
     last.cameraDirection = "slow push-in as the subject points toward the viewer";
   }
 
-  return { scenes, engine: "heuristic", notice: null };
+  return { scenes: ensureUniqueVisuals(scenes), engine: "heuristic", notice: null };
 }
 
 /** Normalise + validate scenes coming back from an LLM. */
@@ -356,7 +600,7 @@ function normaliseScenes(raw, fallbackScenes) {
   // Guarantee role shape: first HOOK, last CTA.
   scenes[0].role = "HOOK";
   scenes[scenes.length - 1].role = "CTA";
-  return scenes;
+  return ensureUniqueVisuals(scenes);
 }
 
 async function callGemini({ apiKey, model, source, targetDuration, maxClip, language }) {
