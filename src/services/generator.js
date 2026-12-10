@@ -347,6 +347,55 @@ function chunkWords(words, minWords, maxWords) {
   return chunks.map((c, idx) => (idx === 0 ? c : capitalizeFirst(c)));
 }
 
+function buildHookVariations(primaryHook, source, language) {
+  const base = (primaryHook || "").trim();
+  const combined = `${base} ${source || ""}`;
+  const isIndonesian =
+    /\b(yang|dan|tidak|bukan|untuk|kamu|otak|kenapa|fakta|ini|itu|dengan|adalah|bisa)\b/i.test(
+      base || combined,
+    ) ||
+    (!/\b(the|your|you|is|are|and|why|how|with|from|that)\b/i.test(base) &&
+      language === "Indonesian");
+
+  const numberMatch = combined.match(/\b(\d+[\d.,]*[-\s]*(?:%|percent|persen|minute|minutes|menit|hour|hours|jam|second|seconds|detik|day|days|hari|year|years|tahun)?(?:[-\s]*cycles?)?)\b/i);
+  const keyNumber = numberMatch ? numberMatch[1].trim() : null;
+
+  const stripTrailingPunct = (s) => s.replace(/[.!?]+$/, "").trim();
+  const cleanBase = stripTrailingPunct(base);
+
+  const candidates = isIndonesian
+    ? [
+        base,
+        keyNumber
+          ? `Kenapa aturan ${keyNumber} ini diam-diam mengubah segalanya?`
+          : "Kenapa cara lama ini diam-diam bikin hasilmu mentok?",
+        cleanBase
+          ? `Berhenti menebak — fakta soal ${cleanBase.split(/\s+/).slice(0, 4).join(" ").toLowerCase()} ini mengejutkan.`
+          : "Berhenti asal kerja keras — ada pola tersembunyi di sini.",
+      ]
+    : [
+        base,
+        keyNumber
+          ? `Why does a ${keyNumber.replace(/s$/, "")} approach beat brute-force effort?`
+          : "Why does trying harder actually backfire right when it counts?",
+        keyNumber
+          ? `Stop forcing it — ${keyNumber} is what actually drives results.`
+          : "Stop guessing: the real mechanism works completely backwards.",
+      ];
+
+  const unique = [];
+  const seen = new Set();
+  for (const cand of candidates) {
+    const trimmed = (cand || "").trim();
+    if (!trimmed) continue;
+    const key = trimmed.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(trimmed);
+  }
+  return unique.slice(0, 3);
+}
+
 /**
  * Deterministic heuristic engine.
  * Splits the source into 14–20 word beats, shapes Scene 1 into a
@@ -605,6 +654,9 @@ export function generateHeuristic({
       "Subject faces the camera with a warm confident smile, points down toward the subscribe area, upbeat energy";
     ctaScene.cameraDirection = "slow push-in as the subject points toward the viewer";
   }
+  if (scenes.length > 0) {
+    scenes[0].hookOptions = buildHookVariations(scenes[0].voiceover, cleaned, language);
+  }
 
   return { scenes: ensureUniqueVisuals(scenes), engine: "heuristic", notice: null };
 }
@@ -642,6 +694,14 @@ function normaliseScenes(raw, fallbackScenes) {
   if (scenes.length === 0) return null;
   // Guarantee role shape: first HOOK, last CTA.
   scenes[0].role = "HOOK";
+  const rawHookOpts = Array.isArray(raw[0]?.hookOptions)
+    ? raw[0].hookOptions.filter((h) => typeof h === "string" && h.trim()).map((h) => h.trim())
+    : [];
+  if (rawHookOpts.length >= 3) {
+    scenes[0].hookOptions = rawHookOpts.slice(0, 3);
+  } else {
+    scenes[0].hookOptions = buildHookVariations(scenes[0].voiceover, "", "English");
+  }
   scenes[scenes.length - 1].role = "CTA";
   return ensureUniqueVisuals(scenes);
 }
