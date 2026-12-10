@@ -15,8 +15,8 @@ import { formatSeconds } from "../utils/pacing.js";
 const ROLE_STYLES = {
   HOOK: "border-amber/40 bg-amber/10 text-amber",
   CONTEXT: "border-sky-400/40 bg-sky-400/10 text-sky-300",
+  INSIGHT: "border-emerald/40 bg-emerald/10 text-emerald",
   TWIST: "border-violet-400/40 bg-violet-400/10 text-violet-300",
-  PROOF: "border-emerald/40 bg-emerald/10 text-emerald",
   CTA: "border-rose-400/40 bg-rose-400/10 text-rose-300",
 };
 
@@ -72,10 +72,10 @@ export default function SceneCard({
           {scene.role}
         </span>
         <span className="rounded-full border border-line bg-canvas px-2 py-0.5 font-mono text-[11px] text-muted">
-          {formatSeconds(scene.startSec)} - {formatSeconds(scene.endSec)}
+          {formatSeconds(scene.startSec)} – {formatSeconds(scene.endSec)}
         </span>
         <span className="text-[11.5px] tabular-nums text-faint">
-          {scene.words} words · {scene.speechSec.toFixed(1)}s · {scene.durationInFrames}f
+          {scene.words} words · {scene.speechSec.toFixed(1)}s
         </span>
         {scene.overrun && (
           <span className="inline-flex items-center gap-1 rounded-full border border-amber/50 bg-amber/10 px-2 py-0.5 text-[11px] font-semibold text-amber">
@@ -178,7 +178,7 @@ export default function SceneCard({
             9:16 vertical framing
           </span>
           <span className="rounded-full border border-line bg-card px-2 py-0.5 text-[10.5px] font-medium text-faint">
-            Camera: {scene.cameraMotion}
+            Camera: {scene.cameraDirection}
           </span>
           <span className="rounded-full border border-emerald/30 bg-emerald/10 px-2 py-0.5 text-[10.5px] font-medium text-emerald">
             Style anchor locked

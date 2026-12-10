@@ -3,10 +3,10 @@
 **Live:** https://shortflow-studio.vercel.app/
 
 A Retention-Engineered Script-to-Scene & Pacing Workspace for short-form video
-creators (YouTube Shorts, TikTok, Reels). Paste raw news or a rough idea and
-get a high-retention scene blueprint with pacing telemetry, a 30fps timeline,
-TTS preview, and export-ready prompts — no backend, no account, everything
-runs in the browser.
+creators (YouTube Shorts, TikTok, Instagram Reels). Paste a raw article,
+notes, or a rough video idea and get a high-retention scene blueprint with
+pacing telemetry, a scene timeline, TTS preview, and export-ready prompts —
+no backend, no account, everything runs in the browser.
 
 ## Run locally
 
@@ -21,23 +21,23 @@ npm run preview  # serve the production build locally
 
 - **Left panel — Source, Style Anchor & Controls**
   - Source material textarea with live character counter + "Load Sample"
-    (a generic crypto/tech news brief).
-  - Global Character / Style Anchor input, automatically locked into every
-    scene's visual prompt to prevent character drift.
-  - Production settings: Target Duration (30s / 45s / 60s), Max Clip Chunk
-    (8s / 10s), Visual Preset (4 presets, each auto-fills a smart Style
-    Anchor default), Language (Indonesian / English).
+    (a generic brief about 90-minute ultradian focus cycles).
+  - Global Visual / Style Anchor input, automatically injected into every
+    scene's visual prompt to maintain visual consistency across clips.
+  - Production settings: Target Duration (30s / 45s / 60s), Max Clip Length
+    (5s / 8s / 10s), Visual Preset (4 presets, each auto-fills a smart
+    Style Anchor default), Language (Indonesian / English).
   - "Generate Retention Blueprint" full-width amber button.
 - **Right panel — Pacing Analytics & Scene Timeline**
   - Telemetry: Total Words, Estimated Speech Time (strictly **135 WPM**),
-    Total Frames (@ **30fps**), Timeline Length vs target, and a Hook
-    Strength badge (Strong/Weak with a reason).
+    Scene Count, Timeline Length vs target, and a Hook Strength badge
+    (Strong/Weak with a reason).
   - Preview Full Audio (browser `speechSynthesis`, scene-by-scene with
-    live card highlighting + Stop), Copy Clean TTS (pure narration for
-    edge-tts / ElevenLabs), Export Timeline JSON (`sceneId`, `role`,
-    `durationSec`, `startFrame`, `durationInFrames`, `voiceover`,
-    `combinedVisualPrompt`, `cameraMotion`).
-  - Editable scene cards: role pills (HOOK / CONTEXT / TWIST / PROOF /
+    live card highlighting + Stop), Copy Clean Voiceover (pure narration
+    for any TTS generator or voiceover recording), Export Production JSON
+    (`sceneId`, `role`, `durationSec`, `startTimeSec`, `endTimeSec`,
+    `voiceover`, `combinedVisualPrompt`, `cameraDirection`).
+  - Editable scene cards: role pills (HOOK / CONTEXT / INSIGHT / TWIST /
     CTA), exact timestamps, overrun warning when a voiceover's speech time
     exceeds its clip, inline voiceover editing with live recalculation,
     per-scene Play + Copy VO, merged visual prompt with Style Anchor +
@@ -46,7 +46,7 @@ npm run preview  # serve the production build locally
 - **Engines** (TopBar → "API & Engine")
   - Built-in heuristic engine (default, zero config): deterministic
     sentence chunking into 14–20 word beats, sub-12-word hook shaping,
-    role assignment, per-scene visual direction + camera motion, and a
+    role assignment, per-scene visual direction + camera direction, and a
     word budget so the blueprint fits the target duration.
   - Optional Gemini (`gemini-2.5-flash`) or OpenAI keys, stored only in
     `localStorage`. The exact retention-director system prompt is enforced;
@@ -62,7 +62,7 @@ src/
                 HistoryDrawer, ApiEngineModal
   services/     generator.js  (heuristic engine + Gemini/OpenAI clients)
                 storage.js    (history + engine config in localStorage)
-  utils/        pacing.js     (135 WPM math, 30fps frames, hook analysis,
+  utils/        pacing.js     (135 WPM math, hook analysis,
                                TTS text cleaning)
 ```
 
@@ -70,8 +70,8 @@ src/
 
 No backend, no tracking, no data leaves the browser except an optional
 LLM API call you configure yourself. API keys live only in `localStorage`
-and are never baked into the bundle. The sample brief is generic public
-news-style text with no personal data.
+and are never baked into the bundle. The sample brief is a generic,
+public focus/productivity topic with no personal data.
 
 ## Deploy
 

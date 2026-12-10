@@ -23,20 +23,20 @@ import {
   deriveTimings,
 } from "./utils/pacing.js";
 
-const DEFAULT_PRESET = "Minimalist Stickman Animation";
+const DEFAULT_PRESET = "Cinematic 9:16 Realism";
 
-/** Positional role assignment: first HOOK, last CTA, mid TWIST, near-end PROOF. */
+/** Positional role assignment: first HOOK, last CTA, mid TWIST, near-end INSIGHT. */
 function reassignRoles(scenes) {
   const n = scenes.length;
   if (n === 0) return scenes;
   const twistIdx = n >= 5 ? Math.floor(n * 0.55) : 2;
-  const proofIdx = n >= 4 ? n - 2 : n - 1;
+  const insightIdx = n >= 4 ? n - 2 : n - 1;
   return scenes.map((s, i) => {
     let role = "CONTEXT";
     if (i === 0) role = "HOOK";
     else if (i === n - 1) role = "CTA";
     else if (i === twistIdx) role = "TWIST";
-    else if (i === proofIdx) role = "PROOF";
+    else if (i === insightIdx) role = "INSIGHT";
     return { ...s, role };
   });
 }
@@ -185,7 +185,7 @@ export default function App() {
               : "Write the narration for this new scene.",
           visualPrompt:
             "Character stands center frame with open, expressive posture, gesturing naturally as they speak",
-          cameraMotion: "slow push-in",
+          cameraDirection: "slow push-in",
         },
       ];
       return reassignRoles(next);
@@ -322,32 +322,25 @@ export default function App() {
         language,
         preset,
         styleAnchor,
-        fps: 30,
         wpm: 135,
       },
       telemetry: {
         totalWords: telemetry.totalWords,
         estimatedSpeechSec: Number(telemetry.speechSec.toFixed(2)),
         totalSec: Number(telemetry.totalSec.toFixed(2)),
-        totalFrames: telemetry.totalFrames,
         hookStrength: telemetry.hook,
       },
-      scenes: scenes.map((s, i) => ({
+      scenes: scenes.map((s) => ({
         sceneId: s.sceneId,
-        index: i + 1,
         role: s.role,
         durationSec: Number(s.durationSec.toFixed(2)),
-        startSec: Number(s.startSec.toFixed(2)),
-        endSec: Number(s.endSec.toFixed(2)),
-        startFrame: s.startFrame,
-        durationInFrames: s.durationInFrames,
-        words: s.words,
+        startTimeSec: Number(s.startSec.toFixed(2)),
+        endTimeSec: Number(s.endSec.toFixed(2)),
         voiceover: s.voiceover,
-        visualPrompt: s.visualPrompt,
         combinedVisualPrompt: [s.visualPrompt, styleAnchor?.trim(), "9:16 vertical framing"]
           .filter(Boolean)
           .join(" — "),
-        cameraMotion: s.cameraMotion,
+        cameraDirection: s.cameraDirection,
       })),
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
@@ -362,7 +355,7 @@ export default function App() {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast("Timeline JSON exported");
+    showToast("Production JSON exported");
   }, [scenes, telemetry, targetDuration, maxClip, language, preset, styleAnchor, showToast]);
 
   const handleLoadProject = useCallback((project) => {
@@ -447,7 +440,7 @@ export default function App() {
 
       <footer className="border-t border-line px-5 py-3 text-center text-[11.5px] text-faint">
         ShortFlow Studio · Retention-engineered script-to-scene workspace ·
-        135 WPM pacing · 30fps timeline · all data stays in your browser
+        135 WPM pacing · all data stays in your browser
       </footer>
 
       <HistoryDrawer

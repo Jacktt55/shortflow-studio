@@ -69,7 +69,7 @@ export default function LeftPanel({
           id="source-input"
           value={source}
           onChange={(e) => setSource(e.target.value)}
-          placeholder="Paste raw news, article, or rough idea..."
+          placeholder="Paste raw article, notes, or a rough video idea..."
           rows={7}
           className="w-full resize-y rounded-lg border border-line bg-canvas px-3 py-2.5 text-[13.5px] leading-relaxed text-ink placeholder:text-faint focus:border-amber/60 focus:outline-none focus:ring-1 focus:ring-amber/40"
         />
@@ -87,19 +87,19 @@ export default function LeftPanel({
       <div className="rounded-xl border border-line bg-card p-4">
         <label htmlFor="style-anchor" className="mb-2 flex items-center gap-1.5 text-[13px] font-semibold text-ink">
           <Sparkles className="h-3.5 w-3.5 text-amber" />
-          Global Character / Style Anchor
+          Global Visual / Style Anchor
         </label>
         <input
           id="style-anchor"
           type="text"
           value={styleAnchor}
           onChange={(e) => setStyleAnchor(e.target.value)}
-          placeholder="e.g., Minimalist white stickman, expressive posture, dark grid background"
+          placeholder="e.g., Warm cinematic lighting, shallow depth of field, modern minimalist aesthetic, consistent deep slate and amber color grade"
           className="w-full rounded-lg border border-line bg-canvas px-3 py-2.5 text-[13px] text-ink placeholder:text-faint focus:border-amber/60 focus:outline-none focus:ring-1 focus:ring-amber/40"
         />
         <p className="mt-2 text-[12px] leading-relaxed text-faint">
-          Locked into every scene&rsquo;s visual prompt automatically, so the
-          character and look stay consistent across all clips — no drift.
+          Automatically injected into every scene&rsquo;s visual prompt, so the
+          look stays consistent across all clips.
         </p>
       </div>
 
@@ -133,10 +133,10 @@ export default function LeftPanel({
 
         <div className="mb-3">
           <span className="mb-1.5 block text-[12px] font-medium text-muted">
-            Max Clip Chunk
+            Max Clip Length
           </span>
           <div className="flex gap-1 rounded-lg border border-line bg-canvas p-1">
-            {[8, 10].map((c) => (
+            {[5, 8, 10].map((c) => (
               <button
                 key={c}
                 type="button"

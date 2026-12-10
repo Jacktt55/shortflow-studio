@@ -3,14 +3,14 @@
  *
  * Two paths, one contract: both return
  *   { scenes: Scene[], engine: 'heuristic' | 'gemini' | 'openai', notice?: string }
- * where Scene = { sceneId, role, voiceover, visualPrompt, cameraMotion }.
+ * where Scene = { sceneId, role, voiceover, visualPrompt, cameraDirection }.
  *
  * - LLM path: calls Gemini (gemini-2.5-flash) or OpenAI chat completions
  *   with the exact retention-director system instruction. Any parse or
  *   API error falls back to the heuristic engine with a notice.
  * - Heuristic path (default): deterministic sentence chunking into
  *   14–20 word beats, role assignment, per-scene visual direction and
- *   camera motion. Works with zero configuration.
+ *   camera direction. Works with zero configuration.
  */
 
 import {
@@ -20,42 +20,42 @@ import {
 } from "../utils/pacing.js";
 
 export const RETENTION_SYSTEM_PROMPT =
-  "You are an elite short-form video retention director. Transform the input into punchy, high-retention scenes. STRICT RULES: (1) Scene 1 (Hook) MUST be under 12 words and start with a shocking fact, contrarian question, or immediate tension—NEVER use generic intros like 'In today's world' or 'Have you ever wondered'. (2) Keep every scene's voiceover strictly between 12–22 words so it fits a 6–9 second visual beat at 135 WPM. (3) Write conversational, rhythmic spoken sentences optimized for TTS pronunciation. (4) For visualPrompt, describe concrete character body language, facial expression, background props, and camera movement (e.g., slow push-in, whip pan) that visually reinforce the exact spoken line.";
+  "You are an elite short-form video retention director. Transform the input into punchy, high-retention scenes. STRICT RULES: (1) Scene 1 (Hook) MUST be under 12 words and start with a surprising fact, contrarian statement, or immediate tension—NEVER use generic intros like 'In today's world' or 'Have you ever wondered'. (2) Keep every scene's voiceover strictly between 12–22 words so it fits a 5–9 second visual beat at 135 WPM. (3) Write conversational, rhythmic spoken sentences optimized for natural voiceover delivery. (4) For visualPrompt, describe concrete visual subjects, environment details, lighting, and camera movement (e.g., slow push-in, whip pan, overhead shot) that visually reinforce the exact spoken line.";
 
 export const VISUAL_PRESETS = {
-  "Minimalist Stickman Animation":
-    "Minimalist white stickman with expressive posture on #0D0F14 dark grid background, crisp 2D vector lines, thick rounded limbs, subtle squash-and-stretch motion",
   "Cinematic 9:16 Realism":
     "Cinematic photorealistic 9:16 vertical footage, shallow depth of field, dramatic rim lighting, subtle film grain, grounded handheld camera feel",
-  "2D Motion Graphics":
+  "Clean 2D Motion Graphics":
     "Bold flat 2D motion graphics, vibrant gradient shapes, kinetic typography accents, smooth eased transitions, clean vector illustration style",
   "Dark Documentary":
     "Dark documentary style, moody desaturated tones, archival footage texture, slow cinematic pans, dramatic shadows and practical lighting",
+  "Minimalist Explainer":
+    "Minimalist explainer style, clean flat vector shapes, soft neutral palette with one amber accent, calm uncluttered compositions, smooth gentle motion",
 };
 
 export const PRESET_NAMES = Object.keys(VISUAL_PRESETS);
 
-export const SAMPLE_BRIEF = `Engineers in Portugal have launched a solar-powered drone that collects floating plastic from the open ocean and turns it into building bricks on board. The prototype, called TideSweep, sailed 400 kilometres on its first voyage and returned with more than two tonnes of waste, all processed without a single litre of fuel.
+export const SAMPLE_BRIEF = `Your brain doesn't run on willpower — it runs on 90-minute cycles. Scientists call them ultradian rhythms: roughly 90 minutes of high focus followed by about 20 minutes when attention naturally dips. Fight the dip and your output drops; work with it and the same eight hours produce far more.
 
-The drone works by herding debris with a pair of floating arms, then shredding and compressing it into dense blocks that a support boat collects once a week. Sensors sort out fish and seaweed first, releasing anything alive back into the water within seconds.
+The method is simple. Pick one task, set a timer for 90 minutes, and work without switching. When the timer ends, take a real 15 to 20 minute break — walk, stretch, look away from the screen. Studies of elite performers, from musicians to athletes, show the same pattern: intense focus blocks, then genuine recovery.
 
-The team says the next version will be three times larger and fully autonomous, able to stay at sea for six months. If the trials succeed, a fleet of twenty drones could clear one of the ocean's largest garbage patches within a decade. The question is whether funding arrives before the next storm season scatters the waste again.`;
+Compare that with a traditional 8-hour day chopped into meetings, messages, and multitasking. Research suggests most people get barely three hours of deep work from it. Three 90-minute cycles deliver four and a half hours of real focus — in less time, with less fatigue. The question isn't how long you sit at your desk. It's how you spend the 90 minutes that count.`;
 
-const ROLES = ["HOOK", "CONTEXT", "TWIST", "PROOF", "CTA"];
+const ROLES = ["HOOK", "CONTEXT", "INSIGHT", "TWIST", "CTA"];
 
 const CAMERA_BY_ROLE = {
-  HOOK: ["fast punch-in with a subtle handheld shake", "quick snap zoom onto the character's face"],
+  HOOK: ["fast punch-in with a subtle handheld shake", "quick snap zoom onto the subject's face"],
   CONTEXT: ["slow push-in", "gentle lateral tracking shot"],
+  INSIGHT: ["slow dolly-in on the subject's workspace", "steady close-up on the key detail"],
   TWIST: ["whip pan left to right", "fast zoom-out revealing the wider scene"],
-  PROOF: ["slow dolly-in on the chart props", "steady close-up, slight downward tilt"],
-  CTA: ["static medium shot, character faces camera", "slow push-in as the character points toward the viewer"],
+  CTA: ["static medium shot, subject faces camera", "slow push-in as the subject points toward the viewer"],
 };
 
 const VISUAL_CUES = [
   {
-    test: /\b(billion|million|trillion|\$|price|chart|market|drop|fell|crash|rise|gain|loss|liquidat)\b/i,
+    test: /\b(\d|percent|%|study|studies|research|survey|data|found|shows?|reveals?)\b/i,
     visual:
-      "Character gestures at a large floating price chart with red candles falling, eyes wide, one hand on chin in disbelief",
+      "Subject gestures toward a clean floating infographic panel, key figures highlighted in amber, focused and confident expression",
   },
   {
     test: /\b(question|why|how|what if|did you know)\b/i,
@@ -126,7 +126,7 @@ function chunkWords(words, minWords, maxWords) {
  * Deterministic heuristic engine.
  * Splits the source into 14–20 word beats, shapes Scene 1 into a
  * sub-12-word hook, assigns retention roles and generates visual
- * direction + camera motion per scene.
+ * direction + camera direction per scene.
  */
 export function generateHeuristic({
   source,
@@ -177,7 +177,6 @@ export function generateHeuristic({
     const scoreBeat = (text) => {
       let score = 0;
       score += (text.match(/\d[\d,.]*%?/g) || []).length * 3; // numbers / %
-      score += (text.match(/\$/g) || []).length * 2; // money
       score += (text.match(/\b[A-Z][a-z]{2,}\b/g) || []).length; // named words
       return score;
     };
@@ -266,22 +265,45 @@ export function generateHeuristic({
   }
   beats = safe;
 
-  // 4. Assign roles: HOOK → CONTEXT → TWIST (mid) → PROOF → CTA.
+  // 3c. Merge leftover tiny beats (< 8 words) created by the hook split:
+  // forward into the next beat when it fits, otherwise backward — never
+  // into the hook at index 0, which must stay under 12 words.
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (let i = 0; i < beats.length; i++) {
+      if (countWords(beats[i]) >= 8 || beats.length <= 2) continue;
+      const next = beats[i + 1];
+      if (next && countWords(beats[i]) + countWords(next) <= 22) {
+        beats.splice(i, 2, `${beats[i]} ${next}`);
+        changed = true;
+        break;
+      }
+      const prev = beats[i - 1];
+      if (i > 1 && prev && countWords(beats[i]) + countWords(prev) <= 22) {
+        beats.splice(i - 1, 2, `${prev} ${beats[i]}`);
+        changed = true;
+        break;
+      }
+    }
+  }
+
+  // 4. Assign roles: HOOK → CONTEXT → TWIST (mid) → INSIGHT → CTA.
   const n = beats.length;
   const twistIdx = n >= 5 ? Math.floor(n * 0.55) : 2;
-  const proofIdx = n >= 4 ? n - 2 : n - 1;
+  const insightIdx = n >= 4 ? n - 2 : n - 1;
   const scenes = beats.map((voiceover, i) => {
     let role = "CONTEXT";
     if (i === 0) role = "HOOK";
     else if (i === n - 1) role = "CTA";
     else if (i === twistIdx) role = "TWIST";
-    else if (i === proofIdx) role = "PROOF";
+    else if (i === insightIdx) role = "INSIGHT";
     return {
       sceneId: makeSceneId(i),
       role,
       voiceover: voiceover.trim(),
       visualPrompt: visualFor(voiceover, role, i),
-      cameraMotion: cameraFor(role, i),
+      cameraDirection: cameraFor(role, i),
     };
   });
 
@@ -290,11 +312,11 @@ export function generateHeuristic({
   if (last && !/\b(follow|subscribe|comment|share|watch|stay|like)\b/i.test(last.voiceover)) {
     last.voiceover =
       language === "Indonesian"
-        ? "Follow untuk update crypto berikutnya — dan tulis di komentar, lo tim beli atau tim tunggu?"
-        : "Follow for the next crypto update — and comment below: are you buying the dip or waiting it out?";
+        ? "Follow untuk video berikutnya — dan tulis di komentar, bagian mana yang paling mengejutkan buat kamu?"
+        : "Follow for the next video — and comment below: which part surprised you the most?";
     last.visualPrompt =
-      "Character faces the camera with a warm confident smile, points down toward the subscribe area, upbeat energy";
-    last.cameraMotion = "slow push-in as the character points toward the viewer";
+      "Subject faces the camera with a warm confident smile, points down toward the subscribe area, upbeat energy";
+    last.cameraDirection = "slow push-in as the subject points toward the viewer";
   }
 
   return { scenes, engine: "heuristic", notice: null };
@@ -324,9 +346,9 @@ function normaliseScenes(raw, fallbackScenes) {
         typeof item.visualPrompt === "string" && item.visualPrompt.trim()
           ? item.visualPrompt.trim()
           : visualFor(voiceover, role, scenes.length),
-      cameraMotion:
-        typeof item.cameraMotion === "string" && item.cameraMotion.trim()
-          ? item.cameraMotion.trim()
+      cameraDirection:
+        typeof item.cameraDirection === "string" && item.cameraDirection.trim()
+          ? item.cameraDirection.trim()
           : cameraFor(role, scenes.length),
     });
   }
@@ -340,9 +362,9 @@ function normaliseScenes(raw, fallbackScenes) {
 async function callGemini({ apiKey, model, source, targetDuration, maxClip, language }) {
   const sceneCount = Math.max(3, Math.min(10, Math.round(targetDuration / 7.5)));
   const userPrompt = [
-    `Target duration: ${targetDuration}s. Max clip chunk: ${maxClip}s.`,
+    `Target duration: ${targetDuration}s. Max clip length: ${maxClip}s.`,
     `Aim for about ${sceneCount} scenes. Language of the voiceover: ${language}.`,
-    `Return ONLY a JSON object with this shape: {"scenes": [{"role": "HOOK|CONTEXT|TWIST|PROOF|CTA", "voiceover": "...", "visualPrompt": "...", "cameraMotion": "..."}]}.`,
+    `Return ONLY a JSON object with this shape: {"scenes": [{"role": "HOOK|CONTEXT|INSIGHT|TWIST|CTA", "voiceover": "...", "visualPrompt": "...", "cameraDirection": "..."}]}.`,
     `Source material:\n${source}`,
   ].join("\n\n");
 
@@ -374,9 +396,9 @@ async function callGemini({ apiKey, model, source, targetDuration, maxClip, lang
 async function callOpenAI({ apiKey, model, source, targetDuration, maxClip, language }) {
   const sceneCount = Math.max(3, Math.min(10, Math.round(targetDuration / 7.5)));
   const userPrompt = [
-    `Target duration: ${targetDuration}s. Max clip chunk: ${maxClip}s.`,
+    `Target duration: ${targetDuration}s. Max clip length: ${maxClip}s.`,
     `Aim for about ${sceneCount} scenes. Language of the voiceover: ${language}.`,
-    `Return ONLY a JSON object with this shape: {"scenes": [{"role": "HOOK|CONTEXT|TWIST|PROOF|CTA", "voiceover": "...", "visualPrompt": "...", "cameraMotion": "..."}]}.`,
+    `Return ONLY a JSON object with this shape: {"scenes": [{"role": "HOOK|CONTEXT|INSIGHT|TWIST|CTA", "voiceover": "...", "visualPrompt": "...", "cameraDirection": "..."}]}.`,
     `Source material:\n${source}`,
   ].join("\n\n");
 

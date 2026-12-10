@@ -2,17 +2,19 @@
  * Pacing math for ShortFlow Studio.
  *
  * Single source of truth for every timing number in the app:
- * speech is costed strictly at 135 words per minute and video
- * is costed strictly at 30 frames per second.
+ * speech is costed strictly at 135 words per minute.
  */
 
 export const WPM = 135;
-export const FPS = 30;
 
-/** Count words in a string (whitespace tokenisation). */
+/** Count words in a string (whitespace tokenisation, ignoring
+ * standalone punctuation tokens such as a lone em-dash). */
 export function countWords(text) {
   if (!text) return 0;
-  return text.trim().split(/\s+/).filter(Boolean).length;
+  return text
+    .trim()
+    .split(/\s+/)
+    .filter((t) => /[\p{L}\p{N}]/u.test(t)).length;
 }
 
 /** Speaking time in seconds for a word count at 135 WPM. */
@@ -23,11 +25,6 @@ export function secondsForWords(words) {
 /** Speaking time in seconds for a voiceover string. */
 export function secondsForText(text) {
   return secondsForWords(countWords(text));
-}
-
-/** Frame count at 30fps for a duration in seconds. */
-export function framesForSeconds(seconds) {
-  return Math.round(seconds * FPS);
 }
 
 /** "0.0s" style timestamp. */
@@ -103,6 +100,7 @@ const HOOK_OPENERS = [
   "crashed",
   "just ",
   "imagine",
+  "your ",
   "picture this",
   "here is",
   "here's",
@@ -171,8 +169,8 @@ export function analyzeHook(voiceover) {
 /**
  * Derive timing for every scene from its voiceover.
  * durationSec = speaking time at 135 WPM, clamped to [minSec, maxClipSec].
- * Returns scenes enriched with durationSec, startSec, endSec, startFrame,
- * durationInFrames, words, speechSec and an overrun flag.
+ * Returns scenes enriched with durationSec, startSec, endSec, words,
+ * speechSec and an overrun flag.
  */
 export function deriveTimings(scenes, maxClipSec, minSec = 3) {
   let cursor = 0;
@@ -190,8 +188,6 @@ export function deriveTimings(scenes, maxClipSec, minSec = 3) {
       durationSec,
       startSec: cursor,
       endSec: cursor + durationSec,
-      startFrame: framesForSeconds(cursor),
-      durationInFrames: framesForSeconds(durationSec),
       overrun: speechSec > durationSec + 0.05,
       overrunSec: speechSec - durationSec,
     };
@@ -205,14 +201,10 @@ export function computeTelemetry(derivedScenes) {
   const totalWords = derivedScenes.reduce((sum, s) => sum + s.words, 0);
   const speechSec = secondsForWords(totalWords);
   const totalSec = derivedScenes.reduce((sum, s) => sum + s.durationSec, 0);
-  const totalFrames = derivedScenes.reduce(
-    (sum, s) => sum + s.durationInFrames,
-    0,
-  );
   const hook = derivedScenes[0]
     ? analyzeHook(derivedScenes[0].voiceover)
     : { strength: "None", reason: "No scenes yet" };
-  return { totalWords, speechSec, totalSec, totalFrames, hook };
+  return { totalWords, speechSec, totalSec, hook };
 }
 
 /** Join all scene voiceovers into one clean TTS-ready script. */

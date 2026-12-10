@@ -104,9 +104,9 @@ export default function RightPanel({
           />
           <Stat
             icon={Film}
-            label="Total Frames"
-            value={telemetry.totalFrames.toLocaleString()}
-            sub="@ 30fps"
+            label="Scene Count"
+            value={scenes.length}
+            sub="scenes in timeline"
             accent="text-emerald"
           />
           <Stat
@@ -150,7 +150,7 @@ export default function RightPanel({
             className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-card-2 px-3.5 text-[13px] font-semibold text-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ClipboardCopy className="h-4 w-4" />
-            Copy Clean TTS
+            Copy Clean Voiceover
           </button>
           <button
             type="button"
@@ -159,7 +159,7 @@ export default function RightPanel({
             className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-card-2 px-3.5 text-[13px] font-semibold text-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
           >
             <FileJson className="h-4 w-4" />
-            Export Timeline JSON
+            Export Production JSON
           </button>
         </div>
       </div>
@@ -203,8 +203,8 @@ export default function RightPanel({
             Add Scene
           </button>
           <p className="text-center text-[11.5px] text-faint">
-            Max clip chunk {maxClip}s · voiceover costed at 135 WPM · frames at
-            30fps · edit any voiceover and every timestamp recalculates live.
+            Max clip length {maxClip}s · voiceover costed at 135 WPM · edit
+            any voiceover and every timestamp recalculates live.
           </p>
         </div>
       )}
