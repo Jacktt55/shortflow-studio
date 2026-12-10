@@ -15,7 +15,10 @@ import {
   loadEngineConfig,
   saveEngineConfig,
   engineLabel,
+  loadUiLang,
+  saveUiLang,
 } from "./services/storage.js";
+import { createTranslator } from "./i18n/translations.js";
 import {
   buildCleanTtsScript,
   buildCombinedVisualPrompt,
@@ -44,9 +47,9 @@ function reassignRoles(scenes) {
   });
 }
 
-function deriveTitle(source, scenes) {
+function deriveTitle(source, scenes, t) {
   const hook = scenes?.[0]?.voiceover;
-  const base = (hook || source || "Untitled blueprint").trim();
+  const base = (hook || source || t("untitledBlueprint")).trim();
   const words = base.split(/\s+/).slice(0, 8).join(" ");
   return words.length > 60 ? `${words.slice(0, 60)}…` : words;
 }
@@ -100,6 +103,15 @@ export default function App() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [apiOpen, setApiOpen] = useState(false);
   const [engineConfig, setEngineConfig] = useState(() => loadEngineConfig());
+  // Interface language (EN/ID) — independent from `language`, which is
+  // the script/voiceover output language.
+  const [uiLang, setUiLang] = useState(() => loadUiLang());
+  const t = useMemo(() => createTranslator(uiLang), [uiLang]);
+
+  const handleUiLangChange = useCallback((lang) => {
+    setUiLang(lang);
+    saveUiLang(lang);
+  }, []);
   const [isPlaying, setIsPlaying] = useState(false);
   const [activeSceneId, setActiveSceneId] = useState(null);
   const [speakingSceneId, setSpeakingSceneId] = useState(null);
@@ -117,7 +129,7 @@ export default function App() {
     () => deriveTimings(rawScenes, maxClip),
     [rawScenes, maxClip],
   );
-  const telemetry = useMemo(() => computeTelemetry(scenes), [scenes]);
+  const telemetry = useMemo(() => computeTelemetry(scenes, t), [scenes, t]);
 
   // Stop any speech when the component unmounts.
   useEffect(() => {
@@ -141,7 +153,7 @@ export default function App() {
 
   const handleGenerate = useCallback(async () => {
     if (!source.trim()) {
-      setNotice("Paste some source material first — a news paragraph, an article, or a rough idea.");
+      setNotice(t("pasteFirst"));
       return;
     }
     stopAudio();
@@ -154,9 +166,10 @@ export default function App() {
         maxClip,
         language,
         engineConfig,
+        t,
       });
       if (!result.scenes || result.scenes.length === 0) {
-        setNotice(result.notice || "Could not build scenes from this source. Try a longer input.");
+        setNotice(result.notice || t("couldNotBuild"));
         setRawScenes([]);
         return;
       }
@@ -164,7 +177,7 @@ export default function App() {
       if (result.notice) setNotice(result.notice);
       const settings = { targetDuration, maxClip, language, preset, styleAnchor };
       saveProjectToHistory({
-        title: deriveTitle(source, result.scenes),
+        title: deriveTitle(source, result.scenes, t),
         source,
         settings,
         scenes: result.scenes,
@@ -172,15 +185,15 @@ export default function App() {
       setHistory(loadHistory());
       showToast(
         result.engine === "heuristic"
-          ? "Blueprint generated with the built-in engine"
-          : `Blueprint generated with ${result.engine}`,
+          ? t("blueprintHeuristic")
+          : t("blueprintWith", { engine: result.engine }),
       );
     } catch (err) {
-      setNotice(`Generation failed: ${err.message}`);
+      setNotice(t("generationFailed", { error: err.message }));
     } finally {
       setGenerating(false);
     }
-  }, [source, targetDuration, maxClip, language, preset, styleAnchor, engineConfig, stopAudio, showToast]);
+  }, [source, targetDuration, maxClip, language, preset, styleAnchor, engineConfig, stopAudio, showToast, t]);
 
   const handleVoiceoverChange = useCallback((index, text) => {
     setRawScenes((prev) =>
@@ -256,7 +269,7 @@ export default function App() {
 
   const handlePreviewAudio = useCallback(() => {
     if (!("speechSynthesis" in window)) {
-      showToast("Speech synthesis is not supported in this browser.");
+      showToast(t("speechUnsupported"));
       return;
     }
     if (scenes.length === 0) return;
@@ -286,12 +299,12 @@ export default function App() {
       );
     };
     speakNext();
-  }, [scenes, language, speakOne, stopAudio, showToast]);
+  }, [scenes, language, speakOne, stopAudio, showToast, t]);
 
   const handlePlayScene = useCallback(
     (index) => {
       if (!("speechSynthesis" in window)) {
-        showToast("Speech synthesis is not supported in this browser.");
+        showToast(t("speechUnsupported"));
         return;
       }
       stopAudio();
@@ -312,16 +325,16 @@ export default function App() {
         },
       );
     },
-    [scenes, language, speakOne, stopAudio, showToast],
+    [scenes, language, speakOne, stopAudio, showToast, t],
   );
 
   const handleCopy = useCallback(
     async (text) => {
       const ok = await copyText(text);
-      showToast(ok ? "Copied to clipboard" : "Copy failed — select and copy manually");
+      showToast(ok ? t("copiedClipboard") : t("copyFailed"));
       return ok;
     },
-    [showToast],
+    [showToast, t],
   );
 
   const handleCopyTts = useCallback(async () => {
@@ -359,8 +372,8 @@ export default function App() {
     };
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
     downloadFile(JSON.stringify(payload, null, 2), `shortflow-timeline-${stamp}.json`, "application/json");
-    showToast("Production JSON exported");
-  }, [scenes, telemetry, targetDuration, maxClip, language, preset, styleAnchor, showToast]);
+    showToast(t("jsonExported"));
+  }, [scenes, telemetry, targetDuration, maxClip, language, preset, styleAnchor, showToast, t]);
 
   const handleExportSrt = useCallback(() => {
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
@@ -369,8 +382,8 @@ export default function App() {
       `shortflow-subtitles-${stamp}.srt`,
       "text/plain;charset=utf-8",
     );
-    showToast("Subtitles (.SRT) exported");
-  }, [scenes, showToast]);
+    showToast(t("srtExported"));
+  }, [scenes, showToast, t]);
 
   const handleExportCsv = useCallback(() => {
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
@@ -379,8 +392,8 @@ export default function App() {
       `shortflow-blueprint-${stamp}.csv`,
       "text/csv;charset=utf-8",
     );
-    showToast("Blueprint (.CSV) exported");
-  }, [scenes, styleAnchor, showToast]);
+    showToast(t("csvExported"));
+  }, [scenes, styleAnchor, showToast, t]);
 
   const handleSelectScene = useCallback((sceneId) => {
     setActiveSceneId(sceneId);
@@ -402,8 +415,8 @@ export default function App() {
     setRawScenes(project.scenes || []);
     setNotice(null);
     setHistoryOpen(false);
-    showToast(`Loaded “${project.title}”`);
-  }, [stopAudio, showToast]);
+    showToast(t("loaded", { title: project.title }));
+  }, [stopAudio, showToast, t]);
 
   const handleDeleteProject = useCallback((id) => {
     setHistory(deleteProjectFromHistory(id));
@@ -412,8 +425,8 @@ export default function App() {
   const handleSaveEngine = useCallback((config) => {
     setEngineConfig(config);
     saveEngineConfig(config);
-    showToast("Engine settings saved");
-  }, [showToast]);
+    showToast(t("engineSaved"));
+  }, [showToast, t]);
 
   return (
     <div className="flex min-h-full flex-col bg-canvas text-ink">
@@ -422,6 +435,9 @@ export default function App() {
         onOpenApi={() => setApiOpen(true)}
         engineLabel={engineLabel(engineConfig)}
         historyCount={history.length}
+        uiLang={uiLang}
+        onChangeUiLang={handleUiLangChange}
+        t={t}
       />
 
       <main className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 gap-4 p-4 sm:p-5 lg:grid-cols-[minmax(0,38%)_minmax(0,62%)]">
@@ -442,9 +458,11 @@ export default function App() {
           generating={generating}
           engineNote={
             engineConfig.provider === "heuristic"
-              ? "Using the built-in heuristic engine — no API key needed, works instantly."
-              : `Using ${engineLabel(engineConfig)} — falls back to the built-in engine if the API call fails.`
+              ? t("engineNoteHeuristic")
+              : t("engineNoteLlm", { label: engineLabel(engineConfig) })
           }
+          uiLang={uiLang}
+          t={t}
         />
         <RightPanel
           scenes={scenes}
@@ -470,12 +488,12 @@ export default function App() {
           onMoveScene={handleMoveScene}
           onCopy={handleCopy}
           notice={notice}
+          t={t}
         />
       </main>
 
       <footer className="border-t border-line px-5 py-3 text-center text-[11.5px] text-faint">
-        ShortFlow Studio · Retention-engineered script-to-scene workspace ·
-        135 WPM pacing · all data stays in your browser
+        {t("footer")}
       </footer>
 
       <HistoryDrawer
@@ -484,12 +502,14 @@ export default function App() {
         onClose={() => setHistoryOpen(false)}
         onLoad={handleLoadProject}
         onDelete={handleDeleteProject}
+        t={t}
       />
       <ApiEngineModal
         open={apiOpen}
         config={engineConfig}
         onClose={() => setApiOpen(false)}
         onSave={handleSaveEngine}
+        t={t}
       />
 
       {toast && (

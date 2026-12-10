@@ -5,6 +5,8 @@
  * speech is costed strictly at 135 words per minute.
  */
 
+import { createTranslator } from "../i18n/translations.js";
+
 export const WPM = 135;
 
 /** Count words in a string (whitespace tokenisation, ignoring
@@ -197,11 +199,13 @@ const GENERIC_OPENERS = [
  * Hook Strength analysis for Scene 1.
  * Strong = under 12 words AND opens with tension / curiosity.
  * Returns { strength: 'Strong' | 'Weak', reason }.
+ * `t` is an optional translator (defaults to English); strength stays
+ * an English code so callers can compare it, only `reason` is translated.
  */
-export function analyzeHook(voiceover) {
+export function analyzeHook(voiceover, t = createTranslator("en")) {
   const text = (voiceover || "").trim();
   const words = countWords(text);
-  if (!text) return { strength: "Weak", reason: "Hook is empty" };
+  if (!text) return { strength: "Weak", reason: t("hookEmpty") };
 
   const lower = text.toLowerCase();
   const startsWithNumber = /^\d/.test(text);
@@ -215,26 +219,26 @@ export function analyzeHook(voiceover) {
   if (generic) {
     return {
       strength: "Weak",
-      reason: "Opens with a generic intro — lead with tension instead",
+      reason: t("hookGeneric"),
     };
   }
   if (words >= 12) {
     return {
       strength: "Weak",
-      reason: `Hook is ${words} words — trim it under 12 for the first beat`,
+      reason: t("hookTooLong", { n: words }),
     };
   }
   if (startsWithNumber || isQuestion || hasHookOpener || hasTensionWord) {
     const why = startsWithNumber
-      ? "opens with a hard number"
+      ? t("hookWhyNumber")
       : isQuestion
-        ? "opens with a question"
-        : "opens with tension / curiosity";
-    return { strength: "Strong", reason: `${words} words · ${why}` };
+        ? t("hookWhyQuestion")
+        : t("hookWhyTension");
+    return { strength: "Strong", reason: t("hookStrongReason", { n: words, why }) };
   }
   return {
     strength: "Weak",
-    reason: "No tension or curiosity signal in the opening line",
+    reason: t("hookNoSignal"),
   };
 }
 
@@ -269,13 +273,13 @@ export function deriveTimings(scenes, maxClipSec, minSec = 3) {
 }
 
 /** Aggregate telemetry for a derived scene list. */
-export function computeTelemetry(derivedScenes) {
+export function computeTelemetry(derivedScenes, t = createTranslator("en")) {
   const totalWords = derivedScenes.reduce((sum, s) => sum + s.words, 0);
   const speechSec = secondsForWords(totalWords);
   const totalSec = derivedScenes.reduce((sum, s) => sum + s.durationSec, 0);
   const hook = derivedScenes[0]
-    ? analyzeHook(derivedScenes[0].voiceover)
-    : { strength: "None", reason: "No scenes yet" };
+    ? analyzeHook(derivedScenes[0].voiceover, t)
+    : { strength: "None", reason: t("hookNone") };
   return { totalWords, speechSec, totalSec, hook };
 }
 

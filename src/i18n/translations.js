@@ -1,0 +1,369 @@
+/**
+ * Bilingual UI strings for ShortFlow Studio (English & Indonesian).
+ * No external dependencies — plain dictionaries + a tiny translator.
+ *
+ * Usage:
+ *   import { createTranslator } from "./i18n/translations.js";
+ *   const t = createTranslator(uiLang); // uiLang: "en" | "id"
+ *   t("generate");                    // -> "Generate Retention Blueprint"
+ *   t("scene", { n: 3 });             // -> "Scene 3" (placeholders use {name})
+ *
+ * Technical identifiers stay identical in both languages: .JSON, .SRT,
+ * .CSV, 9:16, WPM, role codes (HOOK/CONTEXT/...) and preset names.
+ */
+
+export const TRANSLATIONS = {
+  en: {
+    // TopBar
+    retentionEngine: "Retention Engine",
+    apiEngineSettingsTitle: "API & Engine settings",
+    apiEngine: "API & Engine",
+    savedProjectsTitle: "Saved projects",
+    history: "History",
+    switchLanguage: "Switch interface language",
+
+    // LeftPanel
+    sourceMaterial: "Source Material",
+    chars: "{n} chars",
+    sourcePlaceholder: "Paste raw article, notes, or a rough video idea...",
+    loadSample: "Load Sample",
+    styleAnchor: "Global Visual / Style Anchor",
+    styleAnchorPlaceholder:
+      "e.g., Warm cinematic lighting, shallow depth of field, modern minimalist aesthetic, consistent deep slate and amber color grade",
+    styleAnchorNote:
+      "Automatically injected into every scene's visual prompt, so the look stays consistent across all clips.",
+    productionSettings: "Production Settings",
+    targetDuration: "Target Duration",
+    maxClipLength: "Max Clip Length",
+    maxClipNote:
+      "Matches AI video generator clip limits and fast Shorts pacing.",
+    visualPreset: "Visual Preset",
+    presetNote:
+      "Applies a smart default to the Style Anchor above — you can still customise it afterwards.",
+    language: "Language",
+    langIndonesian: "Indonesian",
+    langEnglish: "English",
+    generate: "Generate Retention Blueprint",
+    generating: "Generating blueprint...",
+
+    // RightPanel
+    pacingTelemetry: "Pacing Telemetry",
+    hookLabel: "Hook",
+    hookStrong: "Strong",
+    hookWeak: "Weak",
+    totalWords: "Total Words",
+    sceneOne: "{n} scene",
+    sceneMany: "{n} scenes",
+    estSpeechTime: "Est. Speech Time",
+    atWpm: "at 135 WPM · target {d}s",
+    sceneCount: "Scene Count",
+    scenesInTimeline: "scenes in timeline",
+    timelineLength: "Timeline Length",
+    overTargetBy: "over target by {x}s",
+    withinTarget: "within {d}s target",
+    stopPreview: "Stop Preview",
+    previewFullAudio: "Preview Full Audio",
+    copyCleanVoiceover: "Copy Clean Voiceover",
+    exportJson: "Export .JSON",
+    exportSrt: "Export .SRT",
+    exportCsv: "Export .CSV",
+    timelineBar: "Visual Beat Timeline Bar",
+    timelineBarHint: "{total} total · click a beat to jump",
+    sceneTitle: "Scene {i} · {role} ({start} – {end})",
+    noBlueprint: "No blueprint yet",
+    noBlueprintHint:
+      "Paste source material on the left, pick your settings, then hit “Generate Retention Blueprint” to build your scene timeline here.",
+    addScene: "Add Scene",
+    footerNote:
+      "Max clip length {c}s · voiceover costed at 135 WPM · edit any voiceover and every timestamp recalculates live.",
+
+    // SceneCard
+    scene: "Scene {n}",
+    sceneWords: "{n} words · {s}s",
+    voTooLong: "VO too long: {speech}s speech vs {clip}s clip",
+    moveUp: "Move up",
+    moveDown: "Move down",
+    deleteScene: "Delete scene",
+    hookVariations: "Hook Variations (Click to Apply)",
+    hookOption: "Option {n}",
+    voiceover: "Voiceover",
+    voiceoverPlaceholder: "Type the spoken line for this scene...",
+    stop: "Stop",
+    playScene: "Play Scene",
+    copyVo: "Copy VO",
+    copied: "Copied",
+    copyPrompt: "Copy Prompt",
+    allocated: "{d}s allocated",
+    visualPrompt: "Visual & Motion Prompt",
+    camera: "Camera: {dir}",
+    styleAnchorLocked: "Style anchor locked",
+
+    // HistoryDrawer
+    closeHistory: "Close history",
+    savedProjects: "Saved Projects",
+    close: "Close",
+    noSaved: "No saved projects yet",
+    noSavedHint:
+      "Generate a blueprint and it will auto-save here so you can reload it anytime.",
+    loadTitle: "Load this project into the workspace",
+    deleteProject: "Delete project",
+    target: "{d}s target",
+    loadIntoWorkspace: "Load into workspace",
+    storedNote:
+      "Stored only in this browser (localStorage · shortflow_history_v1). Latest 20 projects are kept.",
+
+    // ApiEngineModal
+    closeApiSettings: "Close API settings",
+    providerBuiltIn: "Built-in",
+    providerNoKey: "No key needed",
+    providerFreeModels: "Free models",
+    heuristicNote:
+      "The built-in heuristic engine is active. It chunks your source into retention-shaped beats, shapes a sub-12-word hook, and assigns roles and camera direction — no API key, no cost, works offline.",
+    model: "Model",
+    geminiKey: "Gemini API Key",
+    openaiKey: "OpenAI API Key",
+    openrouterKey: "OpenRouter API Key",
+    geminiNote:
+      "Calls the Gemini Generative Language API directly from your browser. If the call fails, ShortFlow falls back to the built-in engine automatically.",
+    openaiNote:
+      "Calls the OpenAI chat completions API directly from your browser with JSON mode. If the call fails, ShortFlow falls back to the built-in engine automatically.",
+    openrouterNote:
+      "Calls the OpenRouter chat completions API directly from your browser with JSON mode. The default model is free (models ending in :free cost nothing); you can type any other OpenRouter model ID instead. If the call fails, ShortFlow falls back to the built-in engine automatically.",
+    keysNote:
+      "Keys are stored only in this browser's localStorage and are sent only to the provider you select. They never leave your device for any other purpose, and they are never baked into the app.",
+    saveEngine: "Save Engine Settings",
+    clearKeys: "Clear keys",
+    clearKeysTitle: "Remove stored API keys",
+
+    // App — notices, toasts, footer
+    pasteFirst:
+      "Paste some source material first — a news paragraph, an article, or a rough idea.",
+    couldNotBuild:
+      "Could not build scenes from this source. Try a longer input.",
+    generationFailed: "Generation failed: {error}",
+    blueprintHeuristic: "Blueprint generated with the built-in engine",
+    blueprintWith: "Blueprint generated with {engine}",
+    speechUnsupported: "Speech synthesis is not supported in this browser.",
+    copiedClipboard: "Copied to clipboard",
+    copyFailed: "Copy failed — select and copy manually",
+    jsonExported: "Production JSON exported",
+    srtExported: "Subtitles (.SRT) exported",
+    csvExported: "Blueprint (.CSV) exported",
+    loaded: "Loaded “{title}”",
+    engineSaved: "Engine settings saved",
+    engineNoteHeuristic:
+      "Using the built-in heuristic engine — no API key needed, works instantly.",
+    engineNoteLlm:
+      "Using {label} — falls back to the built-in engine if the API call fails.",
+    untitledBlueprint: "Untitled blueprint",
+    footer:
+      "ShortFlow Studio · Retention-engineered script-to-scene workspace · 135 WPM pacing · all data stays in your browser",
+    llmFailed:
+      "LLM generation failed ({error}). Fell back to the built-in heuristic engine — your blueprint is still complete.",
+    nothingToGenerate: "Nothing to generate — paste some source material first.",
+
+    // Hook analysis (pacing.js)
+    hookEmpty: "Hook is empty",
+    hookGeneric: "Opens with a generic intro — lead with tension instead",
+    hookTooLong: "Hook is {n} words — trim it under 12 for the first beat",
+    hookStrongReason: "{n} words · {why}",
+    hookWhyNumber: "opens with a hard number",
+    hookWhyQuestion: "opens with a question",
+    hookWhyTension: "opens with tension / curiosity",
+    hookNoSignal: "No tension or curiosity signal in the opening line",
+    hookNone: "No scenes yet",
+
+    // Relative time (HistoryDrawer)
+    justNow: "just now",
+    minAgo: "{n}m ago",
+    hourAgo: "{n}h ago",
+    dayAgo: "{n}d ago",
+  },
+
+  id: {
+    // TopBar
+    retentionEngine: "Retention Engine",
+    apiEngineSettingsTitle: "Pengaturan API & Engine",
+    apiEngine: "API & Engine",
+    savedProjectsTitle: "Proyek tersimpan",
+    history: "Riwayat",
+    switchLanguage: "Ganti bahasa antarmuka",
+
+    // LeftPanel
+    sourceMaterial: "Materi Sumber",
+    chars: "{n} karakter",
+    sourcePlaceholder: "Tempel artikel mentah, catatan, atau ide video kasar...",
+    loadSample: "Muat Contoh",
+    styleAnchor: "Anchor Visual / Gaya Global",
+    styleAnchorPlaceholder:
+      "cth., Pencahayaan sinematik hangat, depth of field dangkal, estetika minimalis modern, gradasi warna slate gelap dan amber yang konsisten",
+    styleAnchorNote:
+      "Otomatis disisipkan ke prompt visual tiap scene, supaya tampilannya konsisten di semua klip.",
+    productionSettings: "Pengaturan Produksi",
+    targetDuration: "Durasi Target",
+    maxClipLength: "Durasi Maks. Klip",
+    maxClipNote:
+      "Sesuai batas klip generator video AI dan pacing Shorts yang cepat.",
+    visualPreset: "Preset Visual",
+    presetNote:
+      "Menerapkan default pintar ke Style Anchor di atas — masih bisa diubah setelahnya.",
+    language: "Bahasa",
+    langIndonesian: "Indonesia",
+    langEnglish: "Inggris",
+    generate: "Buat Blueprint Retensi",
+    generating: "Membuat blueprint...",
+
+    // RightPanel
+    pacingTelemetry: "Telemetri Pacing",
+    hookLabel: "Hook",
+    hookStrong: "Kuat",
+    hookWeak: "Lemah",
+    totalWords: "Total Kata",
+    sceneOne: "{n} scene",
+    sceneMany: "{n} scene",
+    estSpeechTime: "Estimasi Durasi Ucapan",
+    atWpm: "pada 135 WPM · target {d} dtk",
+    sceneCount: "Jumlah Scene",
+    scenesInTimeline: "scene di timeline",
+    timelineLength: "Panjang Timeline",
+    overTargetBy: "melebihi target {x} dtk",
+    withinTarget: "dalam target {d} dtk",
+    stopPreview: "Berhenti",
+    previewFullAudio: "Putar Semua Audio",
+    copyCleanVoiceover: "Salin Voiceover",
+    exportJson: "Export .JSON",
+    exportSrt: "Export .SRT",
+    exportCsv: "Export .CSV",
+    timelineBar: "Bar Timeline Visual Beat",
+    timelineBarHint: "total {total} · klik beat untuk lompat",
+    sceneTitle: "Scene {i} · {role} ({start} – {end})",
+    noBlueprint: "Belum ada blueprint",
+    noBlueprintHint:
+      "Tempel materi sumber di kiri, pilih pengaturan, lalu tekan “Buat Blueprint Retensi” untuk membangun timeline scene di sini.",
+    addScene: "Tambah Scene",
+    footerNote:
+      "Durasi maks. klip {c} dtk · voiceover dihitung pada 135 WPM · edit voiceover apa pun dan semua timestamp terhitung ulang langsung.",
+
+    // SceneCard
+    scene: "Scene {n}",
+    sceneWords: "{n} kata · {s} dtk",
+    voTooLong: "VO kepanjangan: ucapan {speech} dtk vs klip {clip} dtk",
+    moveUp: "Pindah ke atas",
+    moveDown: "Pindah ke bawah",
+    deleteScene: "Hapus scene",
+    hookVariations: "Variasi Hook (Klik untuk Menerapkan)",
+    hookOption: "Opsi {n}",
+    voiceover: "Voiceover",
+    voiceoverPlaceholder: "Ketik kalimat yang diucapkan untuk scene ini...",
+    stop: "Berhenti",
+    playScene: "Putar Scene",
+    copyVo: "Salin VO",
+    copied: "Disalin",
+    copyPrompt: "Salin Prompt",
+    allocated: "{d} dtk dialokasikan",
+    visualPrompt: "Prompt Visual & Gerakan",
+    camera: "Kamera: {dir}",
+    styleAnchorLocked: "Style anchor terkunci",
+
+    // HistoryDrawer
+    closeHistory: "Tutup riwayat",
+    savedProjects: "Proyek Tersimpan",
+    close: "Tutup",
+    noSaved: "Belum ada proyek tersimpan",
+    noSavedHint:
+      "Buat blueprint dan otomatis tersimpan di sini supaya bisa dimuat kapan saja.",
+    loadTitle: "Muat proyek ini ke workspace",
+    deleteProject: "Hapus proyek",
+    target: "target {d} dtk",
+    loadIntoWorkspace: "Muat ke workspace",
+    storedNote:
+      "Hanya tersimpan di browser ini (localStorage · shortflow_history_v1). 20 proyek terbaru disimpan.",
+
+    // ApiEngineModal
+    closeApiSettings: "Tutup pengaturan API",
+    providerBuiltIn: "Bawaan",
+    providerNoKey: "Tanpa key",
+    providerFreeModels: "Model gratis",
+    heuristicNote:
+      "Engine heuristik bawaan sedang aktif. Engine ini memotong sumbermu menjadi beat berbentuk retensi, membentuk hook di bawah 12 kata, dan menetapkan peran serta arah kamera — tanpa API key, tanpa biaya, bekerja offline.",
+    model: "Model",
+    geminiKey: "Gemini API Key",
+    openaiKey: "OpenAI API Key",
+    openrouterKey: "OpenRouter API Key",
+    geminiNote:
+      "Memanggil Gemini Generative Language API langsung dari browser kamu. Jika panggilan gagal, ShortFlow otomatis kembali ke engine bawaan.",
+    openaiNote:
+      "Memanggil OpenAI chat completions API langsung dari browser kamu dengan mode JSON. Jika panggilan gagal, ShortFlow otomatis kembali ke engine bawaan.",
+    openrouterNote:
+      "Memanggil OpenRouter chat completions API langsung dari browser kamu dengan mode JSON. Model default gratis (model berakhiran :free tidak berbayar); kamu bisa mengetik ID model OpenRouter lain. Jika panggilan gagal, ShortFlow otomatis kembali ke engine bawaan.",
+    keysNote:
+      "Key hanya disimpan di localStorage browser ini dan hanya dikirim ke provider yang kamu pilih. Key tidak pernah meninggalkan perangkatmu untuk tujuan lain, dan tidak pernah ditanam di dalam app.",
+    saveEngine: "Simpan Pengaturan Engine",
+    clearKeys: "Hapus key",
+    clearKeysTitle: "Hapus API key yang tersimpan",
+
+    // App — notices, toasts, footer
+    pasteFirst:
+      "Tempel materi sumber dulu — paragraf berita, artikel, atau ide kasar.",
+    couldNotBuild:
+      "Tidak bisa membuat scene dari sumber ini. Coba input yang lebih panjang.",
+    generationFailed: "Gagal membuat: {error}",
+    blueprintHeuristic: "Blueprint dibuat dengan engine bawaan",
+    blueprintWith: "Blueprint dibuat dengan {engine}",
+    speechUnsupported: "Sintesis suara tidak didukung browser ini.",
+    copiedClipboard: "Disalin ke clipboard",
+    copyFailed: "Gagal menyalin — pilih dan salin manual",
+    jsonExported: "JSON produksi diekspor",
+    srtExported: "Subtitle (.SRT) diekspor",
+    csvExported: "Blueprint (.CSV) diekspor",
+    loaded: "“{title}” dimuat",
+    engineSaved: "Pengaturan engine disimpan",
+    engineNoteHeuristic:
+      "Menggunakan engine heuristik bawaan — tanpa API key, langsung jalan.",
+    engineNoteLlm:
+      "Menggunakan {label} — kembali ke engine bawaan jika panggilan API gagal.",
+    untitledBlueprint: "Blueprint tanpa judul",
+    footer:
+      "ShortFlow Studio · Workspace script-ke-scene berbasis retention · pacing 135 WPM · semua data tetap di browser kamu",
+    llmFailed:
+      "Pembuatan LLM gagal ({error}). Kembali ke engine heuristik bawaan — blueprint kamu tetap lengkap.",
+    nothingToGenerate: "Tidak ada yang dibuat — tempel materi sumber dulu.",
+
+    // Hook analysis (pacing.js)
+    hookEmpty: "Hook kosong",
+    hookGeneric: "Diawali intro generik — awali dengan ketegangan",
+    hookTooLong: "Hook {n} kata — pangkas di bawah 12 untuk beat pertama",
+    hookStrongReason: "{n} kata · {why}",
+    hookWhyNumber: "diawali angka tegas",
+    hookWhyQuestion: "diawali pertanyaan",
+    hookWhyTension: "diawali ketegangan / rasa penasaran",
+    hookNoSignal: "Tidak ada sinyal ketegangan atau rasa penasaran di kalimat pembuka",
+    hookNone: "Belum ada scene",
+
+    // Relative time (HistoryDrawer)
+    justNow: "baru saja",
+    minAgo: "{n} mnt lalu",
+    hourAgo: "{n} jam lalu",
+    dayAgo: "{n} hari lalu",
+  },
+};
+
+/**
+ * Build a translator for a UI language ("en" | "id").
+ * Unknown languages fall back to English; unknown keys fall back to the
+ * English string, then to the key itself. `{name}` placeholders are
+ * replaced from `vars`.
+ */
+export function createTranslator(lang) {
+  const dict = TRANSLATIONS[lang] || TRANSLATIONS.en;
+  const fallback = TRANSLATIONS.en;
+  return (key, vars) => {
+    let text = dict[key] ?? fallback[key] ?? key;
+    if (vars) {
+      for (const [name, value] of Object.entries(vars)) {
+        text = text.replaceAll(`{${name}}`, String(value));
+      }
+    }
+    return text;
+  };
+}

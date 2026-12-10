@@ -19,6 +19,7 @@ import {
   countWords,
   splitSentences,
 } from "../utils/pacing.js";
+import { createTranslator } from "../i18n/translations.js";
 
 export const RETENTION_SYSTEM_PROMPT =
   "You are an elite short-form video retention director. Transform the input into punchy, high-retention scenes. STRICT RULES: (1) Scene 1 (Hook) MUST be under 12 words and start with a surprising fact, contrarian statement, or immediate tension—NEVER use generic intros like 'In today's world' or 'Have you ever wondered'. (2) Keep every scene's voiceover strictly between 12–22 words so it fits a 5–9 second visual beat at 135 WPM. (3) Write conversational, rhythmic spoken sentences optimized for natural voiceover delivery. (4) For visualPrompt, describe concrete visual subjects, environment details, lighting, and camera movement (e.g., slow push-in, whip pan, overhead shot) that visually reinforce the exact spoken line.";
@@ -423,6 +424,7 @@ export function generateHeuristic({
   targetDuration = 45,
   maxClip = 10,
   language = "Indonesian",
+  t = createTranslator("en"),
 } = {}) {
   const cleaned = cleanSource(source);
   const sentences = splitSentences(cleaned);
@@ -430,7 +432,7 @@ export function generateHeuristic({
     return {
       scenes: [],
       engine: "heuristic",
-      notice: "Nothing to generate — paste some source material first.",
+      notice: t("nothingToGenerate"),
     };
   }
 
@@ -855,9 +857,10 @@ export async function generateBlueprint({
   maxClip = 10,
   language = "Indonesian",
   engineConfig = null,
+  t = createTranslator("en"),
 } = {}) {
   const heuristicResult = () =>
-    generateHeuristic({ source, targetDuration, maxClip, language });
+    generateHeuristic({ source, targetDuration, maxClip, language, t });
 
   if (!engineConfig || engineConfig.provider === "heuristic") {
     return heuristicResult();
@@ -905,7 +908,7 @@ export async function generateBlueprint({
     const fallback = heuristicResult();
     return {
       ...fallback,
-      notice: `LLM generation failed (${err.message}). Fell back to the built-in heuristic engine — your blueprint is still complete.`,
+      notice: t("llmFailed", { error: err.message }),
     };
   }
 }

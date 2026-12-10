@@ -2,11 +2,31 @@
  * localStorage persistence for ShortFlow Studio.
  * History: shortflow_history_v1 (bounded to the latest 20 projects).
  * Engine config: shortflow_engine_v1 (API provider + keys, browser-only).
+ * UI language: shortflow_ui_lang_v1 ("en" | "id", defaults to "en").
  */
 
 export const HISTORY_KEY = "shortflow_history_v1";
 export const ENGINE_KEY = "shortflow_engine_v1";
+export const UI_LANG_KEY = "shortflow_ui_lang_v1";
 const HISTORY_LIMIT = 20;
+
+/** Interface language ("en" | "id"). Defaults to "en". */
+export function loadUiLang() {
+  try {
+    const raw = localStorage.getItem(UI_LANG_KEY);
+    return raw === "id" || raw === "en" ? raw : "en";
+  } catch {
+    return "en";
+  }
+}
+
+export function saveUiLang(lang) {
+  try {
+    localStorage.setItem(UI_LANG_KEY, lang === "id" ? "id" : "en");
+  } catch {
+    // ignore
+  }
+}
 
 export function loadHistory() {
   try {

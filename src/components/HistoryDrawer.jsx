@@ -1,24 +1,24 @@
 import { X, Trash2, FolderOpen, Clock3, Layers } from "lucide-react";
 
-function timeAgo(iso) {
+function timeAgo(iso, t) {
   const then = new Date(iso).getTime();
   const diff = Date.now() - then;
   const mins = Math.floor(diff / 60000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1) return t("justNow");
+  if (mins < 60) return t("minAgo", { n: mins });
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return t("hourAgo", { n: hours });
   const days = Math.floor(hours / 24);
-  return `${days}d ago`;
+  return t("dayAgo", { n: days });
 }
 
-export default function HistoryDrawer({ open, history, onClose, onLoad, onDelete }) {
+export default function HistoryDrawer({ open, history, onClose, onLoad, onDelete, t }) {
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50">
       <button
         type="button"
-        aria-label="Close history"
+        aria-label={t("closeHistory")}
         onClick={onClose}
         className="absolute inset-0 cursor-default bg-black/60 backdrop-blur-[2px]"
       />
@@ -26,13 +26,13 @@ export default function HistoryDrawer({ open, history, onClose, onLoad, onDelete
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4">
           <span className="flex items-center gap-2 text-[14px] font-bold text-ink">
             <FolderOpen className="h-4 w-4 text-amber" />
-            Saved Projects
+            {t("savedProjects")}
           </span>
           <button
             type="button"
             onClick={onClose}
             className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-muted transition-colors hover:text-ink"
-            title="Close"
+            title={t("close")}
           >
             <X className="h-4 w-4" />
           </button>
@@ -42,10 +42,9 @@ export default function HistoryDrawer({ open, history, onClose, onLoad, onDelete
           {history.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
               <Clock3 className="mb-3 h-8 w-8 text-faint" />
-              <p className="text-[14px] font-semibold text-ink">No saved projects yet</p>
+              <p className="text-[14px] font-semibold text-ink">{t("noSaved")}</p>
               <p className="mt-1 text-[13px] leading-relaxed text-muted">
-                Generate a blueprint and it will auto-save here so you can
-                reload it anytime.
+                {t("noSavedHint")}
               </p>
             </div>
           ) : (
@@ -60,7 +59,7 @@ export default function HistoryDrawer({ open, history, onClose, onLoad, onDelete
                       type="button"
                       onClick={() => onLoad(project)}
                       className="text-left text-[13.5px] font-semibold leading-snug text-ink hover:text-amber"
-                      title="Load this project into the workspace"
+                      title={t("loadTitle")}
                     >
                       {project.title}
                     </button>
@@ -68,7 +67,7 @@ export default function HistoryDrawer({ open, history, onClose, onLoad, onDelete
                       type="button"
                       onClick={() => onDelete(project.id)}
                       className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-line text-muted transition-colors hover:border-rose-400/50 hover:text-rose-300"
-                      title="Delete project"
+                      title={t("deleteProject")}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -76,17 +75,17 @@ export default function HistoryDrawer({ open, history, onClose, onLoad, onDelete
                   <div className="mb-2 flex flex-wrap items-center gap-2 text-[11.5px] text-faint">
                     <span className="inline-flex items-center gap-1">
                       <Clock3 className="h-3 w-3" />
-                      {timeAgo(project.createdAt)}
+                      {timeAgo(project.createdAt, t)}
                     </span>
                     <span className="inline-flex items-center gap-1">
                       <Layers className="h-3 w-3" />
-                      {project.scenes?.length || 0} scenes
+                      {t((project.scenes?.length || 0) === 1 ? "sceneOne" : "sceneMany", { n: project.scenes?.length || 0 })}
                     </span>
                     {project.settings?.targetDuration && (
-                      <span>{project.settings.targetDuration}s target</span>
+                      <span>{t("target", { d: project.settings.targetDuration })}</span>
                     )}
                     {project.settings?.language && (
-                      <span>{project.settings.language}</span>
+                      <span>{project.settings.language === "Indonesian" ? t("langIndonesian") : t("langEnglish")}</span>
                     )}
                   </div>
                   <button
@@ -94,7 +93,7 @@ export default function HistoryDrawer({ open, history, onClose, onLoad, onDelete
                     onClick={() => onLoad(project)}
                     className="inline-flex h-8 items-center rounded-lg bg-amber/15 px-3 text-[12.5px] font-semibold text-amber transition-colors hover:bg-amber/25"
                   >
-                    Load into workspace
+                    {t("loadIntoWorkspace")}
                   </button>
                 </li>
               ))}
@@ -102,8 +101,7 @@ export default function HistoryDrawer({ open, history, onClose, onLoad, onDelete
           )}
         </div>
         <p className="shrink-0 border-t border-line px-4 py-3 text-[11.5px] leading-relaxed text-faint">
-          Stored only in this browser (localStorage · shortflow_history_v1).
-          Latest 20 projects are kept.
+          {t("storedNote")}
         </p>
       </aside>
     </div>

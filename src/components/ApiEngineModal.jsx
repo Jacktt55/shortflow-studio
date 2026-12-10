@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { X, KeyRound, ShieldCheck, Cpu, Sparkles, Route, Trash2 } from "lucide-react";
 
-export default function ApiEngineModal({ open, config, onClose, onSave }) {
+export default function ApiEngineModal({ open, config, onClose, onSave, t }) {
   const [local, setLocal] = useState(config);
 
   if (!open) return null;
@@ -21,7 +21,7 @@ export default function ApiEngineModal({ open, config, onClose, onSave }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <button
         type="button"
-        aria-label="Close API settings"
+        aria-label={t("closeApiSettings")}
         onClick={onClose}
         className="absolute inset-0 cursor-default bg-black/60 backdrop-blur-[2px]"
       />
@@ -44,10 +44,10 @@ export default function ApiEngineModal({ open, config, onClose, onSave }) {
         {/* Provider selector */}
         <div className="mb-4 grid grid-cols-2 gap-2">
           {[
-            { id: "heuristic", label: "Built-in", icon: Cpu, hint: "No key needed" },
+            { id: "heuristic", label: t("providerBuiltIn"), icon: Cpu, hint: t("providerNoKey") },
             { id: "gemini", label: "Gemini", icon: Sparkles, hint: "3.5 Flash" },
             { id: "openai", label: "OpenAI", icon: Sparkles, hint: "Chat API" },
-            { id: "openrouter", label: "OpenRouter", icon: Route, hint: "Free models" },
+            { id: "openrouter", label: "OpenRouter", icon: Route, hint: t("providerFreeModels") },
           ].map(({ id, label, icon: Icon, hint }) => (
             <button
               key={id}
@@ -68,9 +68,7 @@ export default function ApiEngineModal({ open, config, onClose, onSave }) {
 
         {local.provider === "heuristic" && (
           <p className="mb-4 rounded-lg border border-emerald/30 bg-emerald/10 px-3 py-2.5 text-[13px] leading-relaxed text-emerald">
-            The built-in heuristic engine is active. It chunks your source into
-            retention-shaped beats, shapes a sub-12-word hook, and assigns
-            roles and camera direction — no API key, no cost, works offline.
+            {t("heuristicNote")}
           </p>
         )}
 
@@ -78,7 +76,7 @@ export default function ApiEngineModal({ open, config, onClose, onSave }) {
           <div className="mb-4 flex flex-col gap-3">
             <div>
               <label htmlFor="gemini-model" className="mb-1.5 block text-[12px] font-medium text-muted">
-                Model
+                {t("model")}
               </label>
               <input
                 id="gemini-model"
@@ -90,7 +88,7 @@ export default function ApiEngineModal({ open, config, onClose, onSave }) {
             </div>
             <div>
               <label htmlFor="gemini-key" className="mb-1.5 block text-[12px] font-medium text-muted">
-                Gemini API Key
+                {t("geminiKey")}
               </label>
               <input
                 id="gemini-key"
@@ -103,9 +101,7 @@ export default function ApiEngineModal({ open, config, onClose, onSave }) {
               />
             </div>
             <p className="text-[12px] leading-relaxed text-faint">
-              Calls the Gemini Generative Language API directly from your
-              browser. If the call fails, ShortFlow falls back to the built-in
-              engine automatically.
+              {t("geminiNote")}
             </p>
           </div>
         )}
@@ -114,7 +110,7 @@ export default function ApiEngineModal({ open, config, onClose, onSave }) {
           <div className="mb-4 flex flex-col gap-3">
             <div>
               <label htmlFor="openai-model" className="mb-1.5 block text-[12px] font-medium text-muted">
-                Model
+                {t("model")}
               </label>
               <input
                 id="openai-model"
@@ -126,7 +122,7 @@ export default function ApiEngineModal({ open, config, onClose, onSave }) {
             </div>
             <div>
               <label htmlFor="openai-key" className="mb-1.5 block text-[12px] font-medium text-muted">
-                OpenAI API Key
+                {t("openaiKey")}
               </label>
               <input
                 id="openai-key"
@@ -139,9 +135,7 @@ export default function ApiEngineModal({ open, config, onClose, onSave }) {
               />
             </div>
             <p className="text-[12px] leading-relaxed text-faint">
-              Calls the OpenAI chat completions API directly from your browser
-              with JSON mode. If the call fails, ShortFlow falls back to the
-              built-in engine automatically.
+              {t("openaiNote")}
             </p>
           </div>
         )}
@@ -150,7 +144,7 @@ export default function ApiEngineModal({ open, config, onClose, onSave }) {
           <div className="mb-4 flex flex-col gap-3">
             <div>
               <label htmlFor="openrouter-model" className="mb-1.5 block text-[12px] font-medium text-muted">
-                Model
+                {t("model")}
               </label>
               <input
                 id="openrouter-model"
@@ -162,7 +156,7 @@ export default function ApiEngineModal({ open, config, onClose, onSave }) {
             </div>
             <div>
               <label htmlFor="openrouter-key" className="mb-1.5 block text-[12px] font-medium text-muted">
-                OpenRouter API Key
+                {t("openrouterKey")}
               </label>
               <input
                 id="openrouter-key"
@@ -175,11 +169,7 @@ export default function ApiEngineModal({ open, config, onClose, onSave }) {
               />
             </div>
             <p className="text-[12px] leading-relaxed text-faint">
-              Calls the OpenRouter chat completions API directly from your
-              browser with JSON mode. The default model is free (models ending
-              in :free cost nothing); you can type any other OpenRouter model
-              ID instead. If the call fails, ShortFlow falls back to the
-              built-in engine automatically.
+              {t("openrouterNote")}
             </p>
           </div>
         )}
@@ -187,9 +177,7 @@ export default function ApiEngineModal({ open, config, onClose, onSave }) {
         <div className="mb-4 flex items-start gap-2 rounded-lg border border-line bg-canvas px-3 py-2.5 text-[12.5px] leading-relaxed text-muted">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald" />
           <span>
-            Keys are stored only in this browser&rsquo;s localStorage and are
-            sent only to the provider you select. They never leave your device
-            for any other purpose, and they are never baked into the app.
+            {t("keysNote")}
           </span>
         </div>
 
@@ -199,16 +187,16 @@ export default function ApiEngineModal({ open, config, onClose, onSave }) {
             onClick={handleSave}
             className="h-10 flex-1 rounded-lg bg-amber text-[14px] font-bold text-canvas transition-colors hover:brightness-110"
           >
-            Save Engine Settings
+            {t("saveEngine")}
           </button>
           <button
             type="button"
             onClick={handleClearKeys}
             className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-line px-3 text-[13px] font-semibold text-muted transition-colors hover:text-rose-300"
-            title="Remove stored API keys"
+            title={t("clearKeysTitle")}
           >
             <Trash2 className="h-4 w-4" />
-            Clear keys
+            {t("clearKeys")}
           </button>
         </div>
       </div>

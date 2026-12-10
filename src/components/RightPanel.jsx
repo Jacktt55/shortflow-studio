@@ -64,6 +64,7 @@ export default function RightPanel({
   onMoveScene,
   onCopy,
   notice,
+  t,
 }) {
   const hook = telemetry.hook;
   const overTarget = telemetry.totalSec > targetDuration + 0.5;
@@ -82,7 +83,7 @@ export default function RightPanel({
       <div className="rounded-xl border border-line bg-card p-4">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <span className="text-[13px] font-semibold text-ink">
-            Pacing Telemetry
+            {t("pacingTelemetry")}
           </span>
           <span
             className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold ${
@@ -95,7 +96,7 @@ export default function RightPanel({
             title={hook.reason}
           >
             <Flame className="h-3 w-3" />
-            Hook: {hook.strength === "None" ? "—" : hook.strength}
+            {t("hookLabel")}: {hook.strength === "None" ? "—" : t(hook.strength === "Strong" ? "hookStrong" : "hookWeak")}
           </span>
           <span className="text-[11.5px] text-faint">{hook.reason}</span>
         </div>
@@ -103,32 +104,32 @@ export default function RightPanel({
         <div className="mb-3 flex flex-wrap gap-2">
           <Stat
             icon={LayoutList}
-            label="Total Words"
+            label={t("totalWords")}
             value={telemetry.totalWords}
-            sub={`${scenes.length} scene${scenes.length === 1 ? "" : "s"}`}
+            sub={t(scenes.length === 1 ? "sceneOne" : "sceneMany", { n: scenes.length })}
           />
           <Stat
             icon={Timer}
-            label="Est. Speech Time"
+            label={t("estSpeechTime")}
             value={formatClock(telemetry.speechSec)}
-            sub={`at 135 WPM · target ${targetDuration}s`}
+            sub={t("atWpm", { d: targetDuration })}
             accent="text-emerald"
           />
           <Stat
             icon={Film}
-            label="Scene Count"
+            label={t("sceneCount")}
             value={scenes.length}
-            sub="scenes in timeline"
+            sub={t("scenesInTimeline")}
             accent="text-emerald"
           />
           <Stat
             icon={Gauge}
-            label="Timeline Length"
+            label={t("timelineLength")}
             value={formatSeconds(telemetry.totalSec)}
             sub={
               overTarget
-                ? `over target by ${(telemetry.totalSec - targetDuration).toFixed(1)}s`
-                : `within ${targetDuration}s target`
+                ? t("overTargetBy", { x: (telemetry.totalSec - targetDuration).toFixed(1) })
+                : t("withinTarget", { d: targetDuration })
             }
             accent={overTarget ? "text-amber" : "text-emerald"}
           />
@@ -142,7 +143,7 @@ export default function RightPanel({
               className="inline-flex h-9 items-center gap-2 rounded-lg bg-rose-400/15 px-3.5 text-[13px] font-semibold text-rose-300 transition-colors hover:bg-rose-400/25"
             >
               <Square className="h-4 w-4" />
-              Stop Preview
+              {t("stopPreview")}
             </button>
           ) : (
             <button
@@ -152,7 +153,7 @@ export default function RightPanel({
               className="inline-flex h-9 items-center gap-2 rounded-lg bg-emerald px-3.5 text-[13px] font-semibold text-canvas transition-colors hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Play className="h-4 w-4" />
-              Preview Full Audio
+              {t("previewFullAudio")}
             </button>
           )}
           <button
@@ -162,7 +163,7 @@ export default function RightPanel({
             className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-card-2 px-3.5 text-[13px] font-semibold text-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ClipboardCopy className="h-4 w-4" />
-            Copy Clean Voiceover
+            {t("copyCleanVoiceover")}
           </button>
           <button
             type="button"
@@ -171,7 +172,7 @@ export default function RightPanel({
             className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-card-2 px-3.5 text-[13px] font-semibold text-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
           >
             <FileJson className="h-4 w-4" />
-            Export .JSON
+            {t("exportJson")}
           </button>
           <button
             type="button"
@@ -180,7 +181,7 @@ export default function RightPanel({
             className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-card-2 px-3.5 text-[13px] font-semibold text-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
           >
             <FileText className="h-4 w-4" />
-            Export .SRT
+            {t("exportSrt")}
           </button>
           <button
             type="button"
@@ -189,21 +190,21 @@ export default function RightPanel({
             className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-card-2 px-3.5 text-[13px] font-semibold text-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
           >
             <FileSpreadsheet className="h-4 w-4" />
-            Export .CSV
+            {t("exportCsv")}
           </button>
         </div>
         {/* Visual Beat Timeline Bar */}
         {scenes.length > 0 && (
           <div className="mt-3 border-t border-line pt-3">
             <div className="mb-1.5 flex items-center justify-between text-[11px] font-medium text-faint">
-              <span>Visual Beat Timeline Bar</span>
+              <span>{t("timelineBar")}</span>
               <span className="tabular-nums">
-                {formatSeconds(telemetry.totalSec)} total · click a beat to jump
+                {t("timelineBarHint", { total: formatSeconds(telemetry.totalSec) })}
               </span>
             </div>
             <div
               role="navigation"
-              aria-label="Visual Beat Timeline Bar"
+              aria-label={t("timelineBar")}
               className="flex w-full gap-1 rounded-lg border border-line bg-canvas p-1"
             >
               {scenes.map((scene, i) => {
@@ -220,7 +221,7 @@ export default function RightPanel({
                       flexGrow: Math.max(scene.durationSec, 1),
                       flexBasis: 0,
                     }}
-                    title={`Scene ${i + 1} · ${scene.role} (${formatSeconds(scene.startSec)} – ${formatSeconds(scene.endSec)})`}
+                    title={t("sceneTitle", { i: i + 1, role: scene.role, start: formatSeconds(scene.startSec), end: formatSeconds(scene.endSec) })}
                     className={`flex h-8 min-w-[28px] items-center justify-center gap-1 truncate rounded-md border px-1.5 text-[11px] font-bold transition-all ${segStyle} ${
                       isSelected ? "ring-2 ring-amber/70" : ""
                     }`}
@@ -241,11 +242,9 @@ export default function RightPanel({
       {scenes.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-card px-6 py-16 text-center">
           <Film className="mb-3 h-8 w-8 text-faint" />
-          <p className="text-[14px] font-semibold text-ink">No blueprint yet</p>
+          <p className="text-[14px] font-semibold text-ink">{t("noBlueprint")}</p>
           <p className="mt-1 max-w-sm text-[13px] leading-relaxed text-muted">
-            Paste source material on the left, pick your settings, then hit
-            &ldquo;Generate Retention Blueprint&rdquo; to build your scene
-            timeline here.
+            {t("noBlueprintHint")}
           </p>
         </div>
       ) : (
@@ -265,6 +264,7 @@ export default function RightPanel({
               onDelete={onDeleteScene}
               onMove={onMoveScene}
               onCopy={onCopy}
+              t={t}
             />
           ))}
           <button
@@ -273,11 +273,10 @@ export default function RightPanel({
             className="flex h-11 items-center justify-center gap-2 rounded-xl border border-dashed border-line bg-card text-[13.5px] font-semibold text-muted transition-colors hover:border-amber/50 hover:text-amber"
           >
             <Plus className="h-4 w-4" />
-            Add Scene
+            {t("addScene")}
           </button>
           <p className="text-center text-[11.5px] text-faint">
-            Max clip length {maxClip}s · voiceover costed at 135 WPM · edit
-            any voiceover and every timestamp recalculates live.
+            {t("footerNote", { c: maxClip })}
           </p>
         </div>
       )}

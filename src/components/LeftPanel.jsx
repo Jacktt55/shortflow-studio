@@ -25,6 +25,8 @@ export default function LeftPanel({
   onGenerate,
   generating,
   engineNote,
+  uiLang,
+  t,
 }) {
   const charCount = source.length;
   const [presetOpen, setPresetOpen] = useState(false);
@@ -59,17 +61,17 @@ export default function LeftPanel({
       <div className="rounded-xl border border-line bg-card p-4">
         <div className="mb-2 flex items-center justify-between">
           <label htmlFor="source-input" className="text-[13px] font-semibold text-ink">
-            Source Material
+            {t("sourceMaterial")}
           </label>
           <span className="text-[11px] font-medium tabular-nums text-faint">
-            {charCount.toLocaleString("en-US")} chars
+            {t("chars", { n: charCount.toLocaleString(uiLang === "id" ? "id-ID" : "en-US") })}
           </span>
         </div>
         <textarea
           id="source-input"
           value={source}
           onChange={(e) => setSource(e.target.value)}
-          placeholder="Paste raw article, notes, or a rough video idea..."
+          placeholder={t("sourcePlaceholder")}
           rows={7}
           className="w-full resize-y rounded-lg border border-line bg-canvas px-3 py-2.5 text-[13.5px] leading-relaxed text-ink placeholder:text-faint focus:border-amber/60 focus:outline-none focus:ring-1 focus:ring-amber/40"
         />
@@ -79,7 +81,7 @@ export default function LeftPanel({
           className="mt-2 inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-card-2 px-3 text-[12.5px] font-medium text-muted transition-colors hover:border-amber/50 hover:text-ink"
         >
           <FileText className="h-3.5 w-3.5" />
-          Load Sample
+          {t("loadSample")}
         </button>
       </div>
 
@@ -87,31 +89,30 @@ export default function LeftPanel({
       <div className="rounded-xl border border-line bg-card p-4">
         <label htmlFor="style-anchor" className="mb-2 flex items-center gap-1.5 text-[13px] font-semibold text-ink">
           <Sparkles className="h-3.5 w-3.5 text-amber" />
-          Global Visual / Style Anchor
+          {t("styleAnchor")}
         </label>
         <textarea
           id="style-anchor"
           rows={2}
           value={styleAnchor}
           onChange={(e) => setStyleAnchor(e.target.value)}
-          placeholder="e.g., Warm cinematic lighting, shallow depth of field, modern minimalist aesthetic, consistent deep slate and amber color grade"
+          placeholder={t("styleAnchorPlaceholder")}
           className="w-full  resize-y rounded-lg border border-line bg-canvas px-3 py-2.5 text-[13px] leading-relaxed text-ink placeholder:text-faint focus:border-amber/60 focus:outline-none focus:ring-1 focus:ring-amber/40"
         />
         <p className="mt-2 text-[12px] leading-relaxed text-faint">
-          Automatically injected into every scene&rsquo;s visual prompt, so the
-          look stays consistent across all clips.
+          {t("styleAnchorNote")}
         </p>
       </div>
 
       {/* Production settings */}
       <div className="rounded-xl border border-line bg-card p-4">
         <h2 className="mb-3 text-[13px] font-semibold text-ink">
-          Production Settings
+          {t("productionSettings")}
         </h2>
 
         <div className="mb-3">
           <span className="mb-1.5 block text-[12px] font-medium text-muted">
-            Target Duration
+            {t("targetDuration")}
           </span>
           <div className="flex gap-1 rounded-lg border border-line bg-canvas p-1">
             {[30, 45, 60].map((d) => (
@@ -133,7 +134,7 @@ export default function LeftPanel({
 
         <div className="mb-3">
           <span className="mb-1.5 block text-[12px] font-medium text-muted">
-            Max Clip Length
+            {t("maxClipLength")}
           </span>
           <div className="flex gap-1 rounded-lg border border-line bg-canvas p-1">
             {[5, 8, 10].map((c) => (
@@ -152,13 +153,13 @@ export default function LeftPanel({
             ))}
           </div>
           <p className="mt-1.5 text-[11.5px] leading-relaxed text-faint">
-            Matches AI video generator clip limits and fast Shorts pacing.
+            {t("maxClipNote")}
           </p>
         </div>
 
         <div className="mb-3">
           <label htmlFor="visual-preset" className="mb-1.5 block text-[12px] font-medium text-muted">
-            Visual Preset
+            {t("visualPreset")}
           </label>
           {/* Custom dropdown (styled with the app tokens on every screen —
               a native <select> opens the OS sheet on mobile, which breaks
@@ -208,14 +209,13 @@ export default function LeftPanel({
             )}
           </div>
           <p className="mt-1.5 text-[11.5px] leading-relaxed text-faint">
-            Applies a smart default to the Style Anchor above — you can still
-            customise it afterwards.
+            {t("presetNote")}
           </p>
         </div>
 
         <div>
           <span className="mb-1.5 block text-[12px] font-medium text-muted">
-            Language
+            {t("language")}
           </span>
           <div className="flex gap-1 rounded-lg border border-line bg-canvas p-1">
             {["Indonesian", "English"].map((lang) => (
@@ -229,7 +229,7 @@ export default function LeftPanel({
                     : "text-muted hover:text-ink"
                 }`}
               >
-                {lang}
+                {lang === "Indonesian" ? t("langIndonesian") : t("langEnglish")}
               </button>
             ))}
           </div>
@@ -246,12 +246,12 @@ export default function LeftPanel({
         {generating ? (
           <>
             <Loader2 className="h-5 w-5 animate-spin" />
-            Generating blueprint...
+            {t("generating")}
           </>
         ) : (
           <>
             <Wand2 className="h-5 w-5" />
-            Generate Retention Blueprint
+            {t("generate")}
           </>
         )}
       </button>
