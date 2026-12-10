@@ -72,3 +72,7 @@ No backend, no tracking, no data leaves the browser except an optional
 LLM API call you configure yourself. API keys live only in `localStorage`
 and are never baked into the bundle. The sample brief is generic public
 news-style text with no personal data.
+
+## Deploy
+
+Live at https://shortflow-studio.vercel.app/ — auto-deploys from `main` via Vercel (GitHub repo connected).
