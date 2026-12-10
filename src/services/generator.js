@@ -35,11 +35,11 @@ export const VISUAL_PRESETS = {
 
 export const PRESET_NAMES = Object.keys(VISUAL_PRESETS);
 
-export const SAMPLE_BRIEF = `Bitcoin dropped below $48,000 on Tuesday as traders braced for the latest US inflation report, wiping out more than $2 billion in leveraged long positions in a single session. The sell-off came just days after the Federal Reserve raised interest rates by 25 basis points and signalled two more hikes next year, pushing the dollar higher and draining liquidity from risk assets.
+export const SAMPLE_BRIEF = `Engineers in Portugal have launched a solar-powered drone that collects floating plastic from the open ocean and turns it into building bricks on board. The prototype, called TideSweep, sailed 400 kilometres on its first voyage and returned with more than two tonnes of waste, all processed without a single litre of fuel.
 
-Analysts say the move is less about Bitcoin itself and more about positioning. Open interest had climbed to a three-month high, funding rates were stretched, and a crowded long trade was waiting for a trigger. When price slipped under a key support level, automatic liquidations cascaded and the drop accelerated within minutes.
+The drone works by herding debris with a pair of floating arms, then shredding and compressing it into dense blocks that a support boat collects once a week. Sensors sort out fish and seaweed first, releasing anything alive back into the water within seconds.
 
-Yet buyers stepped in near the weekend low. Spot Bitcoin ETFs recorded net inflows for the second straight day, and on-chain data shows long-term holders barely moved their coins during the dip. The question now is whether the inflation report cools the rate-hike pressure or confirms it. A soft print could send Bitcoin back above $52,000. A hot print could test $43,000 next.`;
+The team says the next version will be three times larger and fully autonomous, able to stay at sea for six months. If the trials succeed, a fleet of twenty drones could clear one of the ocean's largest garbage patches within a decade. The question is whether funding arrives before the next storm season scatters the waste again.`;
 
 const ROLES = ["HOOK", "CONTEXT", "TWIST", "PROOF", "CTA"];
 
@@ -73,9 +73,9 @@ const VISUAL_CUES = [
       "Character leans in conspiratorially, finger to lips, then points at the viewer, sly knowing smile",
   },
   {
-    test: /\b(buy|sell|invest|money|profit|wallet|etf|inflow)\b/i,
+    test: /\b(win|wins|won|victory|success|breakthrough|achieved|first)\b/i,
     visual:
-      "Character holds a glowing coin and a small wallet prop, confident grin, coins floating upward in the background",
+      "Character throws both arms up in triumph, wide grin, bright sparks bursting behind, camera slightly low to make the moment feel big",
   },
   {
     test: /\b(next|future|coming|will|predict|expect)\b/i,
@@ -179,7 +179,6 @@ export function generateHeuristic({
       score += (text.match(/\d[\d,.]*%?/g) || []).length * 3; // numbers / %
       score += (text.match(/\$/g) || []).length * 2; // money
       score += (text.match(/\b[A-Z][a-z]{2,}\b/g) || []).length; // named words
-      score += /\b(bitcoin|btc|fed|rate|etf|inflation|market|crash|record|billion|million)\b/i.test(text) ? 2 : 0;
       return score;
     };
     const indexed = beats.map((text, i) => ({ text, i, score: scoreBeat(text) }));

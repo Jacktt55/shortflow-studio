@@ -76,12 +76,14 @@ export default function RightPanel({
             className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold ${
               hook.strength === "Strong"
                 ? "border-emerald/40 bg-emerald/10 text-emerald"
-                : "border-amber/40 bg-amber/10 text-amber"
+                : hook.strength === "None"
+                  ? "border-line bg-card-2 text-muted"
+                  : "border-amber/40 bg-amber/10 text-amber"
             }`}
             title={hook.reason}
           >
             <Flame className="h-3 w-3" />
-            Hook: {hook.strength}
+            Hook: {hook.strength === "None" ? "—" : hook.strength}
           </span>
           <span className="text-[11.5px] text-faint">{hook.reason}</span>
         </div>

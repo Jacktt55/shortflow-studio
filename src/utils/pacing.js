@@ -137,7 +137,7 @@ export function analyzeHook(voiceover) {
   const startsWithNumber = /^\d/.test(text);
   const isQuestion = text.includes("?");
   const hasHookOpener = HOOK_OPENERS.some((op) => lower.startsWith(op));
-  const hasTensionWord = /\b(billion|million|lost|crash|ban|secret|warning|never|stop|risk|dead|fail|explode|shocking|truth|hidden)\b/i.test(
+  const hasTensionWord = /\b(lost|crash|ban|secret|warning|never|stop|risk|dead|fail|explode|shocking|truth|hidden)\b/i.test(
     text,
   );
   const generic = GENERIC_OPENERS.some((op) => lower.startsWith(op));
@@ -211,7 +211,7 @@ export function computeTelemetry(derivedScenes) {
   );
   const hook = derivedScenes[0]
     ? analyzeHook(derivedScenes[0].voiceover)
-    : { strength: "Weak", reason: "No scenes yet" };
+    : { strength: "None", reason: "No scenes yet" };
   return { totalWords, speechSec, totalSec, totalFrames, hook };
 }
 

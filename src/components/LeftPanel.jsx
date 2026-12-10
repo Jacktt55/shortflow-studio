@@ -1,4 +1,12 @@
-import { FileText, Sparkles, Wand2, Loader2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  Check,
+  ChevronDown,
+  FileText,
+  Sparkles,
+  Wand2,
+  Loader2,
+} from "lucide-react";
 import { PRESET_NAMES, SAMPLE_BRIEF } from "../services/generator.js";
 
 export default function LeftPanel({
@@ -19,6 +27,27 @@ export default function LeftPanel({
   engineNote,
 }) {
   const charCount = source.length;
+  const [presetOpen, setPresetOpen] = useState(false);
+  const presetRef = useRef(null);
+
+  // Close the custom preset menu on outside tap/click or Escape.
+  useEffect(() => {
+    if (!presetOpen) return;
+    const onPointerDown = (e) => {
+      if (presetRef.current && !presetRef.current.contains(e.target)) {
+        setPresetOpen(false);
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setPresetOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [presetOpen]);
 
   const handlePresetChange = (name) => {
     setPreset(name);
@@ -33,7 +62,7 @@ export default function LeftPanel({
             Source Material
           </label>
           <span className="text-[11px] font-medium tabular-nums text-faint">
-            {charCount.toLocaleString()} chars
+            {charCount.toLocaleString("en-US")} chars
           </span>
         </div>
         <textarea
@@ -65,7 +94,7 @@ export default function LeftPanel({
           type="text"
           value={styleAnchor}
           onChange={(e) => setStyleAnchor(e.target.value)}
-          placeholder="e.g., Minimalist white stickman with expressive posture on #0D0F14 dark grid background, crisp 2D vector lines"
+          placeholder="e.g., Minimalist white stickman, expressive posture, dark grid background"
           className="w-full rounded-lg border border-line bg-canvas px-3 py-2.5 text-[13px] text-ink placeholder:text-faint focus:border-amber/60 focus:outline-none focus:ring-1 focus:ring-amber/40"
         />
         <p className="mt-2 text-[12px] leading-relaxed text-faint">
@@ -131,18 +160,53 @@ export default function LeftPanel({
           <label htmlFor="visual-preset" className="mb-1.5 block text-[12px] font-medium text-muted">
             Visual Preset
           </label>
-          <select
-            id="visual-preset"
-            value={preset}
-            onChange={(e) => handlePresetChange(e.target.value)}
-            className="h-9 w-full rounded-lg border border-line bg-canvas px-2.5 text-[13px] text-ink focus:border-amber/60 focus:outline-none focus:ring-1 focus:ring-amber/40"
-          >
-            {PRESET_NAMES.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
+          {/* Custom dropdown (styled with the app tokens on every screen —
+              a native <select> opens the OS sheet on mobile, which breaks
+              the dark studio look). */}
+          <div className="relative" ref={presetRef}>
+            <button
+              type="button"
+              onClick={() => setPresetOpen((v) => !v)}
+              aria-haspopup="listbox"
+              aria-expanded={presetOpen}
+              className="flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-line bg-canvas px-2.5 text-[13px] text-ink focus:border-amber/60 focus:outline-none focus:ring-1 focus:ring-amber/40"
+            >
+              <span className="truncate">{preset}</span>
+              <ChevronDown
+                className={`h-4 w-4 shrink-0 text-muted transition-transform ${presetOpen ? "rotate-180" : ""}`}
+              />
+            </button>
+            {presetOpen && (
+              <ul
+                role="listbox"
+                className="absolute z-20 mt-1.5 w-full overflow-hidden rounded-lg border border-line bg-card shadow-xl shadow-black/60"
+              >
+                {PRESET_NAMES.map((name) => (
+                  <li key={name}>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={preset === name}
+                      onClick={() => {
+                        handlePresetChange(name);
+                        setPresetOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-[13px] transition-colors hover:bg-white/[0.04] ${
+                        preset === name
+                          ? "font-semibold text-amber"
+                          : "text-ink"
+                      }`}
+                    >
+                      {name}
+                      {preset === name && (
+                        <Check className="h-4 w-4 shrink-0" />
+                      )}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
           <p className="mt-1.5 text-[11.5px] leading-relaxed text-faint">
             Applies a smart default to the Style Anchor above — you can still
             customise it afterwards.
