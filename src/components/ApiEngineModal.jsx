@@ -45,7 +45,7 @@ export default function ApiEngineModal({ open, config, onClose, onSave }) {
         <div className="mb-4 grid grid-cols-3 gap-2">
           {[
             { id: "heuristic", label: "Built-in", icon: Cpu, hint: "No key needed" },
-            { id: "gemini", label: "Gemini", icon: Sparkles, hint: "2.5 Flash" },
+            { id: "gemini", label: "Gemini", icon: Sparkles, hint: "3.5 Flash" },
             { id: "openai", label: "OpenAI", icon: Sparkles, hint: "Chat API" },
           ].map(({ id, label, icon: Icon, hint }) => (
             <button

@@ -5,7 +5,7 @@
  *   { scenes: Scene[], engine: 'heuristic' | 'gemini' | 'openai', notice?: string }
  * where Scene = { sceneId, role, voiceover, visualPrompt, cameraDirection }.
  *
- * - LLM path: calls Gemini (gemini-2.5-flash) or OpenAI chat completions
+ * - LLM path: calls Gemini (gemini-3.5-flash) or OpenAI chat completions
  *   with the exact retention-director system instruction. Any parse or
  *   API error falls back to the heuristic engine with a notice.
  * - Heuristic path (default): deterministic sentence chunking into
@@ -815,7 +815,7 @@ export async function generateBlueprint({
       if (!engineConfig.geminiKey) throw new Error("Gemini API key is not set.");
       raw = await callGemini({
         apiKey: engineConfig.geminiKey,
-        model: engineConfig.geminiModel || "gemini-2.5-flash",
+        model: engineConfig.geminiModel || "gemini-3.5-flash",
         source,
         targetDuration,
         maxClip,
