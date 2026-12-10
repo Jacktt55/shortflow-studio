@@ -392,16 +392,40 @@ export function generateHeuristic({
   }
   beats = merged;
 
+  // 1a. Closing unit: the last two beats are the source's conclusion —
+  // merge them into one closing beat when they fit (<= 22 words), so
+  // the budget step protects the whole closing as one unit instead of
+  // only its tail. Never merges the hook (needs >= 3 beats).
+  if (beats.length >= 3) {
+    const lastBeat = beats[beats.length - 1];
+    const prevBeat = beats[beats.length - 2];
+    if (countWords(prevBeat) + countWords(lastBeat) <= 22) {
+      beats.splice(beats.length - 2, 2, `${prevBeat} ${lastBeat}`);
+    }
+  }
+
   // 1b. Word budget: a 45s Short can only hold ~101 spoken words at
   // 135 WPM. If the source is longer, keep the most information-dense
-  // beats (numbers, money, named entities, key terms) — always keeping
-  // the first and last beats — instead of silently overrunning the target.
+  // beats — always keeping the first and last beats — instead of
+  // silently overrunning the target. Scoring boosts the beats that
+  // carry concrete numbers: digits, number words, time/quantity units
+  // and payoff/comparison signals, so a payoff line survives the cut
+  // instead of losing to a cheap short beat.
+  const NUMBER_WORDS =
+    /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|half|dozen|hundred|thousand|million|billion|first|second|third|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|setengah|juta|ribu|ratus|persen)\b/gi;
+  const UNIT_WORDS =
+    /\b(hours?|minutes?|seconds?|days?|weeks?|months?|years?|percent|jam|menit|detik|hari|minggu|bulan|tahun)\b/gi;
+  const PAYOFF_WORDS =
+    /\b(delivers?|delivered|more|less|barely|real|versus|compar\w*|instead|only|exactly|results?|means|proves?|prove|shows?|reveals?|produces?|creates?|saves?|gains?|loses?|lebih|kurang|hampir|nyata|hasil|artinya|membuktikan|dibandingkan|justru|bukan)\b/gi;
   const wordBudget = Math.floor((targetDuration / 60) * 135);
   const totalWords = beats.reduce((sum, b) => sum + countWords(b), 0);
   if (totalWords > wordBudget && beats.length > 3) {
     const scoreBeat = (text) => {
       let score = 0;
-      score += (text.match(/\d[\d,.]*%?/g) || []).length * 3; // numbers / %
+      score += (text.match(/\d[\d,.]*%?/g) || []).length * 4; // digits / %
+      score += (text.match(NUMBER_WORDS) || []).length * 3; // number words
+      score += (text.match(UNIT_WORDS) || []).length; // time/quantity units
+      score += (text.match(PAYOFF_WORDS) || []).length * 2; // payoff / comparison
       score += (text.match(/\b[A-Z][a-z]{2,}\b/g) || []).length; // named words
       return score;
     };
@@ -427,12 +451,14 @@ export function generateHeuristic({
     Math.min(10, Math.round(targetDuration / 7.5)),
   );
   // Merge neighbouring beats if we have too many — only when the merged
-  // beat stays within 22 words. If no pair fits, keep the extra scenes
-  // (the timeline honestly reports running over the target duration).
+  // beat stays within 22 words. Only middle beats may merge: the hook
+  // (index 0) and the closing (last index) are never merged away. If
+  // no middle pair fits, keep the extra scenes (the timeline honestly
+  // reports running over the target duration).
   while (beats.length > targetScenes) {
     let bestIdx = -1;
     let bestWords = Infinity;
-    for (let i = 0; i < beats.length - 1; i++) {
+    for (let i = 1; i <= beats.length - 3; i++) {
       const w = countWords(beats[i]) + countWords(beats[i + 1]);
       if (w <= 22 && w < bestWords) {
         bestWords = w;
@@ -442,18 +468,20 @@ export function generateHeuristic({
     if (bestIdx === -1) break;
     beats.splice(bestIdx, 2, `${beats[bestIdx]} ${beats[bestIdx + 1]}`);
   }
-  // Split the longest beats if we have too few.
+  // Split the longest beats if we have too few — again only middle
+  // beats, never the hook or the closing.
   while (beats.length < targetScenes) {
-    let longestIdx = 0;
+    let longestIdx = -1;
     let longestWords = 0;
     beats.forEach((b, i) => {
+      if (i === 0 || i === beats.length - 1) return;
       const w = countWords(b);
       if (w > longestWords) {
         longestWords = w;
         longestIdx = i;
       }
     });
-    if (longestWords < 16) break;
+    if (longestIdx === -1 || longestWords < 16) break;
     const [first, second] = splitBeatInHalf(beats[longestIdx]);
     beats.splice(longestIdx, 1, first, second);
   }
@@ -491,8 +519,9 @@ export function generateHeuristic({
         changed = true;
         break;
       }
+      // Never merge the closing beat backward into the previous beat.
       const prev = beats[i - 1];
-      if (i > 1 && prev && countWords(beats[i]) + countWords(prev) <= 22) {
+      if (i > 1 && i < beats.length - 1 && prev && countWords(beats[i]) + countWords(prev) <= 22) {
         beats.splice(i - 1, 2, `${prev} ${beats[i]}`);
         changed = true;
         break;
@@ -518,7 +547,9 @@ export function generateHeuristic({
     if (!startsLowercase && !loneWordPrefix) continue;
     const prev = beats[i - 1];
     const limit = i - 1 === 0 ? 11 : 22;
-    if (loneWordPrefix && countWords(prev) + countWords(first) <= limit) {
+    // Never fold the closing beat's opening back into the previous
+    // beat — its words stay in the final scene.
+    if (loneWordPrefix && i < beats.length - 1 && countWords(prev) + countWords(first) <= limit) {
       beats[i - 1] = `${prev} ${first}`;
       const rest = beats[i].slice(first.length).trim();
       if (rest) {
@@ -530,6 +561,21 @@ export function generateHeuristic({
     } else if (startsLowercase) {
       beats[i] = capitalizeFirst(beats[i]);
     }
+  }
+
+  // 4b. Tiny sources (1–2 beats) have no room for a real closing beat:
+  // append a generic CTA beat so the blueprint still ends with a call
+  // to action. This is the ONLY place invented text enters the
+  // blueprint — normal sources keep their own closing, which is never
+  // overwritten (see step 5).
+  let ctaAppended = false;
+  if (beats.length < 3) {
+    beats.push(
+      language === "Indonesian"
+        ? "Follow untuk video berikutnya — dan tulis di komentar, bagian mana yang paling mengejutkan buat kamu?"
+        : "Follow for the next video — and comment below: which part surprised you the most?",
+    );
+    ctaAppended = true;
   }
 
   // 4. Assign roles: HOOK → CONTEXT → TWIST (mid) → INSIGHT → CTA.
@@ -551,16 +597,13 @@ export function generateHeuristic({
     };
   });
 
-  // 5. CTA polish: make the final beat an actual call to action.
-  const last = scenes[scenes.length - 1];
-  if (last && !/\b(follow|subscribe|comment|share|watch|stay|like)\b/i.test(last.voiceover)) {
-    last.voiceover =
-      language === "Indonesian"
-        ? "Follow untuk video berikutnya — dan tulis di komentar, bagian mana yang paling mengejutkan buat kamu?"
-        : "Follow for the next video — and comment below: which part surprised you the most?";
-    last.visualPrompt =
+  // 5. The appended generic CTA (tiny sources only) gets the subscribe
+  // visual + camera. A source closing is never rewritten here.
+  if (ctaAppended) {
+    const ctaScene = scenes[scenes.length - 1];
+    ctaScene.visualPrompt =
       "Subject faces the camera with a warm confident smile, points down toward the subscribe area, upbeat energy";
-    last.cameraDirection = "slow push-in as the subject points toward the viewer";
+    ctaScene.cameraDirection = "slow push-in as the subject points toward the viewer";
   }
 
   return { scenes: ensureUniqueVisuals(scenes), engine: "heuristic", notice: null };
