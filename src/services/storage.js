@@ -1,0 +1,88 @@
+/**
+ * localStorage persistence for ShortFlow Studio.
+ * History: shortflow_history_v1 (bounded to the latest 20 projects).
+ * Engine config: shortflow_engine_v1 (API provider + keys, browser-only).
+ */
+
+export const HISTORY_KEY = "shortflow_history_v1";
+export const ENGINE_KEY = "shortflow_engine_v1";
+const HISTORY_LIMIT = 20;
+
+export function loadHistory() {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveProjectToHistory(project) {
+  const entry = {
+    id: `proj-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    title: project.title || "Untitled blueprint",
+    createdAt: new Date().toISOString(),
+    source: project.source || "",
+    settings: project.settings || {},
+    scenes: project.scenes || [],
+  };
+  const history = loadHistory();
+  history.unshift(entry);
+  const trimmed = history.slice(0, HISTORY_LIMIT);
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(trimmed));
+  } catch {
+    // Storage full or unavailable — history is a convenience, not fatal.
+  }
+  return entry;
+}
+
+export function deleteProjectFromHistory(id) {
+  const history = loadHistory().filter((p) => p.id !== id);
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+  } catch {
+    // ignore
+  }
+  return history;
+}
+
+export function loadEngineConfig() {
+  try {
+    const raw = localStorage.getItem(ENGINE_KEY);
+    if (!raw) return { provider: "heuristic", geminiKey: "", geminiModel: "gemini-2.5-flash", openaiKey: "", openaiModel: "gpt-4o-mini" };
+    const parsed = JSON.parse(raw);
+    return {
+      provider: parsed.provider || "heuristic",
+      geminiKey: parsed.geminiKey || "",
+      geminiModel: parsed.geminiModel || "gemini-2.5-flash",
+      openaiKey: parsed.openaiKey || "",
+      openaiModel: parsed.openaiModel || "gpt-4o-mini",
+    };
+  } catch {
+    return { provider: "heuristic", geminiKey: "", geminiModel: "gemini-2.5-flash", openaiKey: "", openaiModel: "gpt-4o-mini" };
+  }
+}
+
+export function saveEngineConfig(config) {
+  try {
+    localStorage.setItem(ENGINE_KEY, JSON.stringify(config));
+  } catch {
+    // ignore
+  }
+}
+
+export function clearEngineKeys() {
+  saveEngineConfig({ provider: "heuristic", geminiKey: "", geminiModel: "gemini-2.5-flash", openaiKey: "", openaiModel: "gpt-4o-mini" });
+}
+
+/** Human-readable label for the currently active engine. */
+export function engineLabel(config) {
+  if (!config) return "Built-in Heuristic Engine";
+  if (config.provider === "gemini" && config.geminiKey) return `Gemini · ${config.geminiModel || "gemini-2.5-flash"}`;
+  if (config.provider === "openai" && config.openaiKey) return `OpenAI · ${config.openaiModel || "gpt-4o-mini"}`;
+  if (config.provider !== "heuristic") return "Built-in Heuristic Engine (key missing)";
+  return "Built-in Heuristic Engine";
+}
