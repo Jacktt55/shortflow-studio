@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Square } from "lucide-react";
 import TopBar from "./components/TopBar.jsx";
 import LeftPanel from "./components/LeftPanel.jsx";
 import RightPanel from "./components/RightPanel.jsx";
@@ -6,6 +7,7 @@ import HistoryDrawer from "./components/HistoryDrawer.jsx";
 import ApiEngineModal from "./components/ApiEngineModal.jsx";
 import {
   generateBlueprint,
+  SAMPLE_BRIEF,
   VISUAL_PRESETS,
 } from "./services/generator.js";
 import {
@@ -30,6 +32,15 @@ import {
 } from "./utils/pacing.js";
 
 const DEFAULT_PRESET = "Cinematic 9:16 Realism";
+
+/** Role badge colours for the floating teleprompter (same palette as SceneCard). */
+const TELE_BADGE_STYLES = {
+  HOOK: "border-amber/40 bg-amber/10 text-amber",
+  CONTEXT: "border-sky-400/40 bg-sky-400/10 text-sky-300",
+  INSIGHT: "border-emerald/40 bg-emerald/10 text-emerald",
+  TWIST: "border-violet-400/40 bg-violet-400/10 text-violet-300",
+  CTA: "border-rose-400/40 bg-rose-400/10 text-rose-300",
+};
 
 /** Positional role assignment: first HOOK, last CTA, mid TWIST, near-end INSIGHT. */
 function reassignRoles(scenes) {
@@ -151,8 +162,13 @@ export default function App() {
     if (VISUAL_PRESETS[name]) setStyleAnchor(VISUAL_PRESETS[name]);
   }, []);
 
-  const handleGenerate = useCallback(async () => {
-    if (!source.trim()) {
+  // `opts.source` overrides the editor source (used by "Try Sample
+  // Blueprint"). Called bare from LeftPanel's onClick, which passes the
+  // click event — `opts.source` is undefined then, so the editor source
+  // is used.
+  const handleGenerate = useCallback(async (opts) => {
+    const input = opts?.source ?? source;
+    if (!input.trim()) {
       setNotice(t("pasteFirst"));
       return;
     }
@@ -161,7 +177,7 @@ export default function App() {
     setNotice(null);
     try {
       const result = await generateBlueprint({
-        source,
+        source: input,
         targetDuration,
         maxClip,
         language,
@@ -177,8 +193,8 @@ export default function App() {
       if (result.notice) setNotice(result.notice);
       const settings = { targetDuration, maxClip, language, preset, styleAnchor };
       saveProjectToHistory({
-        title: deriveTitle(source, result.scenes, t),
-        source,
+        title: deriveTitle(input, result.scenes, t),
+        source: input,
         settings,
         scenes: result.scenes,
       });
@@ -194,6 +210,12 @@ export default function App() {
       setGenerating(false);
     }
   }, [source, targetDuration, maxClip, language, preset, styleAnchor, engineConfig, stopAudio, showToast, t]);
+
+  // Load the sample brief and generate from it in one click.
+  const handleTrySample = useCallback(() => {
+    setSource(SAMPLE_BRIEF);
+    handleGenerate({ source: SAMPLE_BRIEF });
+  }, [handleGenerate]);
 
   const handleVoiceoverChange = useCallback((index, text) => {
     setRawScenes((prev) =>
@@ -428,6 +450,12 @@ export default function App() {
     showToast(t("engineSaved"));
   }, [showToast, t]);
 
+  // Active scene for the floating teleprompter (falls back to scene 1
+  // while the first utterance is starting up).
+  const activeSceneIndex = scenes.findIndex((s) => s.sceneId === activeSceneId);
+  const teleScene = activeSceneIndex >= 0 ? scenes[activeSceneIndex] : scenes[0];
+  const teleIndex = activeSceneIndex >= 0 ? activeSceneIndex : 0;
+
   return (
     <div className="flex min-h-full flex-col bg-canvas text-ink">
       <TopBar
@@ -488,6 +516,8 @@ export default function App() {
           onMoveScene={handleMoveScene}
           onCopy={handleCopy}
           notice={notice}
+          onTrySample={handleTrySample}
+          generating={generating}
           t={t}
         />
       </main>
@@ -515,6 +545,51 @@ export default function App() {
       {toast && (
         <div className="animate-fade-up fixed bottom-5 left-1/2 z-[60] -translate-x-1/2 rounded-full border border-line bg-card-2 px-4 py-2 text-[13px] font-medium text-ink shadow-2xl">
           {toast}
+        </div>
+      )}
+
+      {/* Floating 9:16 mini teleprompter — rendered ONLY while the full
+          audio preview is playing, hidden completely when it stops. */}
+      {isPlaying && teleScene && (
+        <div className="fixed bottom-4 left-1/2 z-50 w-[160px] -translate-x-1/2 sm:bottom-5 sm:left-auto sm:right-5 sm:translate-x-0">
+          <div className="flex aspect-[9/16] flex-col overflow-hidden rounded-xl border border-amber/50 bg-card p-3 shadow-2xl shadow-black/60">
+            <div className="flex items-center gap-1.5">
+              <span className="relative flex h-2 w-2 shrink-0">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald" />
+              </span>
+              <span
+                className={`rounded-full border px-2 py-0.5 text-[10.5px] font-bold tracking-wide ${TELE_BADGE_STYLES[teleScene.role] || TELE_BADGE_STYLES.CONTEXT}`}
+              >
+                {t("scene", { n: teleIndex + 1 })} · {teleScene.role}
+              </span>
+            </div>
+            <div className="flex flex-1 items-center">
+              <p aria-live="polite" className="line-clamp-6 text-[13px] leading-relaxed text-ink">
+                {teleScene.voiceover}
+              </p>
+            </div>
+            <div>
+              <div className="mb-1.5 h-1 overflow-hidden rounded-full bg-card-2">
+                <div
+                  className="h-1 rounded-full bg-amber transition-all duration-300"
+                  style={{ width: `${((teleIndex + 1) / scenes.length) * 100}%` }}
+                />
+              </div>
+              <div className="mb-2 flex items-center justify-between text-[11px] tabular-nums text-faint">
+                <span>{t("sceneOf", { n: teleIndex + 1, total: scenes.length })}</span>
+                <span>{Math.round(((teleIndex + 1) / scenes.length) * 100)}%</span>
+              </div>
+              <button
+                type="button"
+                onClick={stopAudio}
+                className="flex h-8 w-full items-center justify-center gap-1.5 rounded-lg bg-rose-400/15 text-[12.5px] font-semibold text-rose-300 transition-colors hover:bg-rose-400/25"
+              >
+                <Square className="h-3.5 w-3.5" />
+                {t("stopPreview")}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

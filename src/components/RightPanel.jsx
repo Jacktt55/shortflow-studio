@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Play,
   Square,
@@ -12,6 +13,7 @@ import {
   Flame,
   CircleAlert,
   LayoutList,
+  Wand2,
 } from "lucide-react";
 import SceneCard from "./SceneCard.jsx";
 import { formatClock, formatSeconds } from "../utils/pacing.js";
@@ -64,10 +66,16 @@ export default function RightPanel({
   onMoveScene,
   onCopy,
   notice,
+  onTrySample,
+  generating,
   t,
 }) {
   const hook = telemetry.hook;
   const overTarget = telemetry.totalSec > targetDuration + 0.5;
+  // Compact view: collapse every card's Visual & Motion Prompt block so
+  // voiceovers can be scanned without excessive scrolling. Each card can
+  // still be expanded individually.
+  const [compact, setCompact] = useState(false);
 
   return (
     <section className="flex flex-col gap-4">
@@ -135,63 +143,67 @@ export default function RightPanel({
           />
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          {isPlaying ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {isPlaying ? (
+              <button
+                type="button"
+                onClick={onStopAudio}
+                className="inline-flex h-9 items-center gap-2 rounded-lg bg-rose-400/15 px-3.5 text-[13px] font-semibold text-rose-300 transition-colors hover:bg-rose-400/25"
+              >
+                <Square className="h-4 w-4" />
+                {t("stopPreview")}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onPreviewAudio}
+                disabled={scenes.length === 0}
+                className="inline-flex h-9 items-center gap-2 rounded-lg bg-emerald px-3.5 text-[13px] font-semibold text-canvas transition-colors hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Play className="h-4 w-4" />
+                {t("previewFullAudio")}
+              </button>
+            )}
             <button
               type="button"
-              onClick={onStopAudio}
-              className="inline-flex h-9 items-center gap-2 rounded-lg bg-rose-400/15 px-3.5 text-[13px] font-semibold text-rose-300 transition-colors hover:bg-rose-400/25"
-            >
-              <Square className="h-4 w-4" />
-              {t("stopPreview")}
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={onPreviewAudio}
+              onClick={onCopyTts}
               disabled={scenes.length === 0}
-              className="inline-flex h-9 items-center gap-2 rounded-lg bg-emerald px-3.5 text-[13px] font-semibold text-canvas transition-colors hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-card-2 px-3.5 text-[13px] font-semibold text-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <Play className="h-4 w-4" />
-              {t("previewFullAudio")}
+              <ClipboardCopy className="h-4 w-4" />
+              {t("copyCleanVoiceover")}
             </button>
-          )}
-          <button
-            type="button"
-            onClick={onCopyTts}
-            disabled={scenes.length === 0}
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-card-2 px-3.5 text-[13px] font-semibold text-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <ClipboardCopy className="h-4 w-4" />
-            {t("copyCleanVoiceover")}
-          </button>
-          <button
-            type="button"
-            onClick={onExportJson}
-            disabled={scenes.length === 0}
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-card-2 px-3.5 text-[13px] font-semibold text-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <FileJson className="h-4 w-4" />
-            {t("exportJson")}
-          </button>
-          <button
-            type="button"
-            onClick={onExportSrt}
-            disabled={scenes.length === 0}
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-card-2 px-3.5 text-[13px] font-semibold text-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <FileText className="h-4 w-4" />
-            {t("exportSrt")}
-          </button>
-          <button
-            type="button"
-            onClick={onExportCsv}
-            disabled={scenes.length === 0}
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-card-2 px-3.5 text-[13px] font-semibold text-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <FileSpreadsheet className="h-4 w-4" />
-            {t("exportCsv")}
-          </button>
+          </div>
+          <div className="flex items-center gap-0.5 rounded-lg border border-line bg-canvas p-0.5">
+            <button
+              type="button"
+              onClick={onExportJson}
+              disabled={scenes.length === 0}
+              className="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-semibold text-muted transition-colors hover:bg-white/[0.04] hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <FileJson className="h-4 w-4" />
+              {t("exportJson")}
+            </button>
+            <button
+              type="button"
+              onClick={onExportSrt}
+              disabled={scenes.length === 0}
+              className="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-semibold text-muted transition-colors hover:bg-white/[0.04] hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <FileText className="h-4 w-4" />
+              {t("exportSrt")}
+            </button>
+            <button
+              type="button"
+              onClick={onExportCsv}
+              disabled={scenes.length === 0}
+              className="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-semibold text-muted transition-colors hover:bg-white/[0.04] hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <FileSpreadsheet className="h-4 w-4" />
+              {t("exportCsv")}
+            </button>
+          </div>
         </div>
         {/* Visual Beat Timeline Bar */}
         {scenes.length > 0 && (
@@ -246,9 +258,42 @@ export default function RightPanel({
           <p className="mt-1 max-w-sm text-[13px] leading-relaxed text-muted">
             {t("noBlueprintHint")}
           </p>
+          <button
+            type="button"
+            onClick={onTrySample}
+            disabled={generating}
+            className="mt-4 inline-flex h-9 items-center gap-2 rounded-lg bg-amber px-4 text-[13px] font-bold text-canvas transition-colors hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <Wand2 className="h-4 w-4" />
+            {t("trySampleBlueprint")}
+          </button>
         </div>
       ) : (
         <div className="flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">
+              {t("sceneTimeline")}
+            </span>
+            <button
+              type="button"
+              onClick={() => setCompact((v) => !v)}
+              aria-pressed={compact}
+              className="inline-flex h-8 items-center gap-2 rounded-lg border border-line bg-card px-2.5 text-[12.5px] font-semibold text-muted transition-colors hover:text-ink"
+            >
+              <span
+                className={`relative h-4 w-7 shrink-0 rounded-full transition-colors ${
+                  compact ? "bg-amber" : "bg-card-2 ring-1 ring-line"
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 h-3 w-3 rounded-full bg-canvas transition-all ${
+                    compact ? "left-3.5" : "left-0.5"
+                  }`}
+                />
+              </span>
+              {t("compactView")}
+            </button>
+          </div>
           {scenes.map((scene, i) => (
             <SceneCard
               key={scene.sceneId}
@@ -258,6 +303,7 @@ export default function RightPanel({
               isActive={activeSceneId === scene.sceneId}
               isSpeaking={speakingSceneId === scene.sceneId}
               styleAnchor={styleAnchor}
+              compact={compact}
               onVoiceoverChange={onVoiceoverChange}
               onPlayScene={onPlayScene}
               onStopScene={onStopScene}

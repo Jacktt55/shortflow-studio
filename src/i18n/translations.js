@@ -73,6 +73,10 @@ export const TRANSLATIONS = {
     noBlueprint: "No blueprint yet",
     noBlueprintHint:
       "Paste source material on the left, pick your settings, then hit “Generate Retention Blueprint” to build your scene timeline here.",
+    trySampleBlueprint: "Try Sample Blueprint",
+    sceneTimeline: "Scene Timeline",
+    compactView: "Compact View",
+    sceneOf: "Scene {n} of {total}",
     addScene: "Add Scene",
     footerNote:
       "Max clip length {c}s · voiceover costed at 135 WPM · edit any voiceover and every timestamp recalculates live.",
@@ -95,6 +99,8 @@ export const TRANSLATIONS = {
     copyPrompt: "Copy Prompt",
     allocated: "{d}s allocated",
     visualPrompt: "Visual & Motion Prompt",
+    showVisualPrompt: "Show visual prompt",
+    hideVisualPrompt: "Hide visual prompt",
     camera: "Camera: {dir}",
     styleAnchorLocked: "Style anchor locked",
 
@@ -240,6 +246,10 @@ export const TRANSLATIONS = {
     noBlueprint: "Belum ada blueprint",
     noBlueprintHint:
       "Tempel materi sumber di kiri, pilih pengaturan, lalu tekan “Buat Blueprint Retensi” untuk membangun timeline scene di sini.",
+    trySampleBlueprint: "Coba Blueprint Contoh",
+    sceneTimeline: "Timeline Scene",
+    compactView: "Tampilan Ringkas",
+    sceneOf: "Scene {n} dari {total}",
     addScene: "Tambah Scene",
     footerNote:
       "Durasi maks. klip {c} dtk · voiceover dihitung pada 135 WPM · edit voiceover apa pun dan semua timestamp terhitung ulang langsung.",
@@ -262,6 +272,8 @@ export const TRANSLATIONS = {
     copyPrompt: "Salin Prompt",
     allocated: "{d} dtk dialokasikan",
     visualPrompt: "Prompt Visual & Gerakan",
+    showVisualPrompt: "Tampilkan prompt visual",
+    hideVisualPrompt: "Sembunyikan prompt visual",
     camera: "Kamera: {dir}",
     styleAnchorLocked: "Style anchor terkunci",
 

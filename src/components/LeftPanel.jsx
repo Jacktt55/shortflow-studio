@@ -56,7 +56,7 @@ export default function LeftPanel({
   };
 
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex flex-col gap-4 lg:sticky lg:top-4 lg:self-start">
       {/* Source material */}
       <div className="rounded-xl border border-line bg-card p-4">
         <div className="mb-2 flex items-center justify-between">

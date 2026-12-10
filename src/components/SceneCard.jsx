@@ -28,6 +28,7 @@ export default function SceneCard({
   isActive,
   isSpeaking,
   styleAnchor,
+  compact,
   onVoiceoverChange,
   onPlayScene,
   onStopScene,
@@ -37,6 +38,10 @@ export default function SceneCard({
   t,
 }) {
   const [copied, setCopied] = useState(null);
+  // Per-card override for the Visual & Motion Prompt block: null follows
+  // the global Compact View toggle, true/false forces open/closed.
+  const [promptOverride, setPromptOverride] = useState(null);
+  const promptOpen = promptOverride ?? !compact;
 
   const combinedPrompt = buildCombinedVisualPrompt(scene.visualPrompt, styleAnchor);
 
@@ -148,7 +153,7 @@ export default function SceneCard({
       <textarea
         value={scene.voiceover}
         onChange={(e) => onVoiceoverChange(index, e.target.value)}
-        rows={2}
+        rows={compact ? 1 : 2}
         className="w-full resize-y rounded-lg border border-line bg-canvas px-3 py-2.5 text-[14px] leading-relaxed text-ink placeholder:text-faint focus:border-amber/60 focus:outline-none focus:ring-1 focus:ring-amber/40"
         placeholder={t("voiceoverPlaceholder")}
       />
@@ -185,33 +190,53 @@ export default function SceneCard({
         </span>
       </div>
 
-      {/* Visual & motion prompt */}
+      {/* Visual & motion prompt — the header (with Copy Prompt) always
+          stays visible so the prompt can be copied even while collapsed. */}
       <div className="mt-3 rounded-lg border border-line bg-canvas p-3">
-        <div className="mb-1.5 flex items-center justify-between">
+        <div className="flex items-center justify-between">
           <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">
             {t("visualPrompt")}
           </span>
-          <button
-            type="button"
-            onClick={() => handleCopy("prompt", combinedPrompt)}
-            className="inline-flex h-7 items-center gap-1.5 rounded-md border border-line bg-card px-2.5 text-[12px] font-semibold text-muted transition-colors hover:text-ink"
-          >
-            {copied === "prompt" ? <Check className="h-3.5 w-3.5 text-emerald" /> : <Copy className="h-3.5 w-3.5" />}
-            {copied === "prompt" ? t("copied") : t("copyPrompt")}
-          </button>
+          <span className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setPromptOverride(promptOpen ? false : true)}
+              title={promptOpen ? t("hideVisualPrompt") : t("showVisualPrompt")}
+              aria-expanded={promptOpen}
+              className="flex h-7 w-7 items-center justify-center rounded-md border border-line bg-card text-muted transition-colors hover:text-ink"
+            >
+              {promptOpen ? (
+                <ChevronUp className="h-4 w-4" />
+              ) : (
+                <ChevronDown className="h-4 w-4" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleCopy("prompt", combinedPrompt)}
+              className="inline-flex h-7 items-center gap-1.5 rounded-md border border-line bg-card px-2.5 text-[12px] font-semibold text-muted transition-colors hover:text-ink"
+            >
+              {copied === "prompt" ? <Check className="h-3.5 w-3.5 text-emerald" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied === "prompt" ? t("copied") : t("copyPrompt")}
+            </button>
+          </span>
         </div>
-        <p className="text-[13px] leading-relaxed text-muted">{combinedPrompt}</p>
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <span className="rounded-full border border-line bg-card px-2 py-0.5 text-[10.5px] font-medium text-faint">
-            9:16 vertical framing
-          </span>
-          <span className="rounded-full border border-line bg-card px-2 py-0.5 text-[10.5px] font-medium text-faint">
-            {t("camera", { dir: scene.cameraDirection })}
-          </span>
-          <span className="rounded-full border border-emerald/30 bg-emerald/10 px-2 py-0.5 text-[10.5px] font-medium text-emerald">
-            {t("styleAnchorLocked")}
-          </span>
-        </div>
+        {promptOpen && (
+          <>
+            <p className="mt-1.5 text-[13px] leading-relaxed text-muted">{combinedPrompt}</p>
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              <span className="rounded-full border border-line bg-card px-2 py-0.5 text-[10.5px] font-medium text-faint">
+                9:16 vertical framing
+              </span>
+              <span className="rounded-full border border-line bg-card px-2 py-0.5 text-[10.5px] font-medium text-faint">
+                {t("camera", { dir: scene.cameraDirection })}
+              </span>
+              <span className="rounded-full border border-emerald/30 bg-emerald/10 px-2 py-0.5 text-[10.5px] font-medium text-emerald">
+                {t("styleAnchorLocked")}
+              </span>
+            </div>
+          </>
+        )}
       </div>
     </article>
   );
