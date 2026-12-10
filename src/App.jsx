@@ -18,6 +18,9 @@ import {
 } from "./services/storage.js";
 import {
   buildCleanTtsScript,
+  buildCombinedVisualPrompt,
+  buildCsv,
+  buildSrt,
   cleanForTts,
   computeTelemetry,
   deriveTimings,
@@ -68,6 +71,19 @@ async function copyText(text) {
     }
   }
 }
+
+function downloadFile(content, filename, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
 
 export default function App() {
   const [source, setSource] = useState("");
@@ -337,26 +353,42 @@ export default function App() {
         startTimeSec: Number(s.startSec.toFixed(2)),
         endTimeSec: Number(s.endSec.toFixed(2)),
         voiceover: s.voiceover,
-        combinedVisualPrompt: [s.visualPrompt, styleAnchor?.trim(), "9:16 vertical framing"]
-          .filter(Boolean)
-          .join(" — "),
+      combinedVisualPrompt: buildCombinedVisualPrompt(s.visualPrompt, styleAnchor),
         cameraDirection: s.cameraDirection,
       })),
     };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], {
-      type: "application/json",
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
-    a.href = url;
-    a.download = `shortflow-timeline-${stamp}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    downloadFile(JSON.stringify(payload, null, 2), `shortflow-timeline-${stamp}.json`, "application/json");
     showToast("Production JSON exported");
   }, [scenes, telemetry, targetDuration, maxClip, language, preset, styleAnchor, showToast]);
+
+  const handleExportSrt = useCallback(() => {
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+    downloadFile(
+      buildSrt(scenes),
+      `shortflow-subtitles-${stamp}.srt`,
+      "text/plain;charset=utf-8",
+    );
+    showToast("Subtitles (.SRT) exported");
+  }, [scenes, showToast]);
+
+  const handleExportCsv = useCallback(() => {
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+    downloadFile(
+      buildCsv(scenes, styleAnchor),
+      `shortflow-blueprint-${stamp}.csv`,
+      "text/csv;charset=utf-8",
+    );
+    showToast("Blueprint (.CSV) exported");
+  }, [scenes, styleAnchor, showToast]);
+
+  const handleSelectScene = useCallback((sceneId) => {
+    setActiveSceneId(sceneId);
+    const el = document.getElementById(`scene-card-${sceneId}`);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, []);
 
   const handleLoadProject = useCallback((project) => {
     stopAudio();
@@ -427,6 +459,9 @@ export default function App() {
           onStopAudio={stopAudio}
           onCopyTts={handleCopyTts}
           onExportJson={handleExportJson}
+          onExportSrt={handleExportSrt}
+          onExportCsv={handleExportCsv}
+          onSelectScene={handleSelectScene}
           onAddScene={handleAddScene}
           onVoiceoverChange={handleVoiceoverChange}
           onPlayScene={handlePlayScene}
