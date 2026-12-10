@@ -39,6 +39,78 @@ export function formatClock(seconds) {
   const s = total % 60;
   return `${m}:${String(s).padStart(2, "0")}`;
 }
+/**
+ * Combine a scene's visual prompt with the global style anchor,
+ * appending "9:16 vertical framing" only when neither already mentions 9:16.
+ */
+export function buildCombinedVisualPrompt(visualPrompt, styleAnchor) {
+  const parts = [visualPrompt?.trim(), styleAnchor?.trim()].filter(Boolean);
+  const hasAspect = parts.some((p) => /\b9:16\b/i.test(p));
+  if (!hasAspect) {
+    parts.push("9:16 vertical framing");
+  }
+  return parts.join(" — ");
+}
+
+/** Format seconds into SubRip (.srt) timestamp "HH:MM:SS,mmm". */
+export function formatSrtTimestamp(seconds) {
+  const totalMs = Math.max(0, Math.round(seconds * 1000));
+  const ms = totalMs % 1000;
+  const totalSec = Math.floor(totalMs / 1000);
+  const s = totalSec % 60;
+  const totalMin = Math.floor(totalSec / 60);
+  const m = totalMin % 60;
+  const h = Math.floor(totalMin / 60);
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")},${String(ms).padStart(3, "0")}`;
+}
+
+/** Build a valid .srt subtitle file from derived scenes. */
+export function buildSrt(scenes) {
+  return scenes
+    .map((s, idx) => {
+      const start = formatSrtTimestamp(s.startSec);
+      const end = formatSrtTimestamp(s.endSec);
+      return `${idx + 1}\n${start} --> ${end}\n${(s.voiceover || "").trim()}`;
+    })
+    .join("\n\n");
+}
+
+function escapeCsvCell(value) {
+  const str = String(value ?? "");
+  if (/[",\n\r]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+/** Build an RFC-4180 .csv blueprint export from derived scenes. */
+export function buildCsv(scenes, styleAnchor) {
+  const headers = [
+    "Scene",
+    "Role",
+    "Start (s)",
+    "End (s)",
+    "Duration (s)",
+    "Words",
+    "Voiceover",
+    "Visual & Motion Prompt",
+    "Camera Direction",
+  ];
+  const rows = scenes.map((s, idx) => [
+    idx + 1,
+    s.role,
+    s.startSec.toFixed(2),
+    s.endSec.toFixed(2),
+    s.durationSec.toFixed(2),
+    s.words,
+    s.voiceover,
+    buildCombinedVisualPrompt(s.visualPrompt, styleAnchor),
+    s.cameraDirection,
+  ]);
+  return [headers, ...rows]
+    .map((row) => row.map(escapeCsvCell).join(","))
+    .join("\r\n");
+}
 
 /**
  * Strip markdown, labels, URLs and extra whitespace so a voiceover
