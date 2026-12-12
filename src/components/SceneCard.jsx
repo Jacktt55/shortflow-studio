@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ChevronDown,
   ChevronUp,
@@ -43,6 +43,16 @@ export default function SceneCard({
   // the global Compact View toggle, true/false forces open/closed.
   const [promptOverride, setPromptOverride] = useState(null);
   const promptOpen = promptOverride ?? !compact;
+  // Voiceover textarea auto-fits its content so 2+ line voiceovers
+  // never clip behind a cramped internal scrollbar (Compact View
+  // previously forced rows={1}).
+  const voiceoverRef = useRef(null);
+  useEffect(() => {
+    const el = voiceoverRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [scene.voiceover, compact]);
 
   const combinedPrompt = buildCombinedVisualPrompt(scene.visualPrompt, styleAnchor);
 
@@ -158,10 +168,11 @@ export default function SceneCard({
         {t("voiceover")}
       </label>
       <textarea
+        ref={voiceoverRef}
         value={scene.voiceover}
         onChange={(e) => onVoiceoverChange(index, e.target.value)}
-        rows={compact ? 1 : 2}
-        className="w-full resize-y rounded-lg border border-line bg-canvas px-3 py-2.5 text-[14px] leading-relaxed text-ink placeholder:text-faint focus:border-amber/60 focus:outline-none focus:ring-1 focus:ring-amber/40"
+        rows={2}
+        className="min-h-[3.5rem] w-full resize-y overflow-hidden rounded-lg border border-line bg-canvas px-3 py-2.5 text-[14px] leading-relaxed text-ink placeholder:text-faint focus:border-amber/60 focus:outline-none focus:ring-1 focus:ring-amber/40"
         placeholder={t("voiceoverPlaceholder")}
       />
       <div className="mt-2 flex items-center gap-2">

@@ -359,14 +359,18 @@ export default function App() {
         maybeFinish();
       };
 
-      // Visual timeline — independent of speech success.
+      // Visual timeline — independent of speech success. Each scene
+      // dwells for its allocated clip length (durationSec), or its
+      // full speech time when the voiceover overruns the clip, so
+      // scene/caption advancement stays smooth even with no TTS.
       let offsetMs = 0;
       items.forEach((item, i) => {
         if (i > 0 && onScene) {
           const sceneId = item.sceneId;
           later(() => onScene(sceneId), offsetMs);
         }
-        offsetMs += Math.max(item.speechSec || 0, 0.8) * 1000;
+        offsetMs +=
+          Math.max(item.durationSec || 0, item.speechSec || 0, 0.8) * 1000;
       });
       later(() => {
         visualsDone = true;
@@ -425,6 +429,29 @@ export default function App() {
         later(() => {
           if (!started) failAudio();
         }, 3000);
+        // Watchdog: synthesis that starts then stalls (onend never
+        // fires, or the engine silently pauses mid-queue — a known
+        // Chrome quirk) must not hold isPlaying hostage until the
+        // safety timeout. Resume a paused engine; if it reports idle
+        // with nothing pending, the audio is done either way.
+        const pollAudio = () => {
+          if (audioDone || finished) return;
+          const synth = window.speechSynthesis;
+          if (synth.paused) {
+            try {
+              synth.resume();
+            } catch {
+              // Resume is best-effort; the idle check below still runs.
+            }
+          }
+          if (started && !synth.speaking && !synth.pending) {
+            audioDone = true;
+            maybeFinish();
+            return;
+          }
+          later(pollAudio, 500);
+        };
+        later(pollAudio, 500);
       }
     },
     [checkVoices, clearPlayTimers, pickVoice, showAudioNotice],

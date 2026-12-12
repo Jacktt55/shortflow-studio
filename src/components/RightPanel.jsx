@@ -469,7 +469,15 @@ export default function RightPanel({
           <div className="flex flex-col items-center gap-4 rounded-xl border border-line bg-card p-4 sm:p-6">
             {/* Phone frame */}
             <div className="relative aspect-[9/16] w-full max-w-[300px] overflow-hidden rounded-[1.75rem] border border-line bg-canvas shadow-2xl shadow-black/50">
-              <div className="absolute inset-0 flex flex-col p-4">
+              {/* Safe-zone-aware padding: when the overlay guides are
+                  on, content is inset past the right strip (14%) and
+                  bottom strip (25%) so prompt text never sits under
+                  the RIGHT-EDGE UI / BOTTOM UI guides. */}
+              <div
+                className={`absolute inset-0 flex flex-col p-4 transition-[padding] duration-300 ${
+                  safeZone ? "pb-20 pr-14" : ""
+                }`}
+              >
                 <div className="flex items-center gap-2">
                   {isPlaying && (
                     <span className="relative flex h-2 w-2 shrink-0">
@@ -491,7 +499,11 @@ export default function RightPanel({
                 </span>
               </div>
               {/* Live Shorts-style caption, above the bottom UI zone */}
-              <div className="absolute inset-x-3 bottom-[27%] text-center">
+              <div
+                className={`absolute bottom-[27%] left-3 text-center transition-[right] duration-300 ${
+                  safeZone ? "right-14" : "right-3"
+                }`}
+              >
                 <span
                   aria-live="polite"
                   className="inline-block rounded-md bg-black/55 px-2 py-1 text-[15px] font-bold leading-snug text-white [text-shadow:0_1px_4px_rgba(0,0,0,0.9)]"

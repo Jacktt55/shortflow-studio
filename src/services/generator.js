@@ -253,24 +253,66 @@ function ensureUniqueVisuals(scenes) {
 }
 
 /**
+ * How bad a cut between words[j-1] and words[j] reads. Negative is a
+ * clean seam (sentence end, clause comma, conjunction starter);
+ * positive means the cut strands a continuation — e.g. splitting
+ * "developers | have been waiting for" leaves the next beat starting
+ * with an auxiliary, and ending a beat on an article/preposition/
+ * auxiliary leaves it dangling. Shared by splitBeatInHalf, cutHook
+ * and chunkWords so every splitter avoids the same bad seams.
+ */
+const AUX_STARTERS =
+  /^(have|has|had|is|are|was|were|be|been|being|will|would|can|could|shall|should|may|might|must|do|does|did)$/i;
+const RELATIVE_STARTERS = /^(that|which|who|whom|whose|where|whereby)$/i;
+const PREP_STARTERS =
+  /^(to|of|for|with|in|on|at|by|from|as|than|into|onto|over|under|about|between|through|after|before|during|per|via)$/i;
+const BAD_ENDERS =
+  /^(a|an|the|to|of|for|with|in|on|at|by|from|as|than|and|but|or|so|have|has|had|is|are|was|were|be|been|being|will|would|can|could|shall|should|may|might|must|do|does|did|very|more|most|much|many|its|their|his|her|your|my|our|this|that|these|those)$/i;
+
+function bareWord(word) {
+  return (word || "")
+    .toLowerCase()
+    .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+}
+
+function cutPenalty(words, j) {
+  const prev = words[j - 1] || "";
+  const next = words[j] || "";
+  let penalty = 0;
+  if (/[.!?]["')\]]*$/.test(prev)) penalty -= 8;
+  else if (/[,;:]$/.test(prev)) penalty -= 4;
+  if (/^[\p{P}]+$/u.test(prev)) penalty += 3; // standalone dash etc.
+  else if (BAD_ENDERS.test(bareWord(prev))) penalty += 6;
+  const nextBare = bareWord(next);
+  if (/^[\p{P}]+$/u.test(next)) penalty += 6;
+  else if (/^(and|but|so|then|while|when|because|yet)$/i.test(nextBare)) penalty -= 4;
+  else if (AUX_STARTERS.test(nextBare)) penalty += 6;
+  else if (RELATIVE_STARTERS.test(nextBare)) penalty += 5;
+  else if (PREP_STARTERS.test(nextBare)) penalty += 4;
+  else if (/^(a|an|the)$/i.test(nextBare)) penalty += 2;
+  else if (/^[A-Z]/.test(next)) penalty -= 3; // proper noun / fresh sentence
+  return penalty;
+}
+
+/**
  * Split one beat into two at the cleanest seam near the middle:
- * a sentence boundary first, then a clause comma, then a conjunction
- * — never a raw word cut. The second half is capitalised so it reads
- * as a fresh sentence start.
+ * sentence boundaries and clause seams score best via cutPenalty,
+ * and cuts stranding an auxiliary/relative continuation are avoided
+ * whenever a nearby alternative exists. The second half is
+ * capitalised so it reads as a fresh sentence start.
  */
 function splitBeatInHalf(beat) {
   const words = beat.split(/\s+/).filter(Boolean);
   const target = Math.ceil(words.length / 2);
-  const cuts = [];
-  for (let j = 2; j <= words.length - 2; j++) cuts.push(j);
-  cuts.sort((a, b) => Math.abs(a - target) - Math.abs(b - target));
-  const sentenceCut = cuts.find((j) => /[.!?]["')\]]*$/.test(words[j - 1]));
-  const clauseCut = cuts.find(
-    (j) =>
-      /[,;:]$/.test(words[j - 1]) ||
-      /^(and|but|so|then|while|when)$/i.test(words[j]),
-  );
-  const cut = sentenceCut ?? clauseCut ?? target;
+  let cut = target;
+  let bestScore = Infinity;
+  for (let j = 2; j <= words.length - 2; j++) {
+    const score = Math.abs(j - target) * 0.8 + cutPenalty(words, j);
+    if (score < bestScore) {
+      bestScore = score;
+      cut = j;
+    }
+  }
   return [
     words.slice(0, cut).join(" "),
     capitalizeFirst(words.slice(cut).join(" ")),
@@ -279,10 +321,10 @@ function splitBeatInHalf(beat) {
 
 /**
  * Cut a long first beat into [hook, rest] where the hook stays under
- * 12 spoken words and the rest starts a clean beat (>= 4 spoken words,
- * capitalised). Preference order: first complete sentence, then a
- * clause seam, then a word-count cut with a capitalised rest.
- * Returns [beat, null] when no cut is needed.
+ * 12 spoken words and the rest starts a clean beat (capitalised,
+ * never an auxiliary/relative continuation fragment). Preference
+ * order: first complete sentence, then the best-scoring seam via
+ * cutPenalty. Returns [beat, null] when no cut is needed.
  */
 function cutHook(beat) {
   if (countWords(beat) <= 11) return [beat, null];
@@ -294,39 +336,40 @@ function cutHook(beat) {
   const words = beat.split(/\s+/).filter(Boolean);
   const spokenPrefix = (j) => countWords(words.slice(0, j).join(" "));
   const spokenRest = (j) => countWords(words.slice(j).join(" "));
-  // (b) Clause seam: sentence end, comma/semicolon, or conjunction —
-  // prefix <= 11 spoken words, rest >= 4 spoken words.
-  const seams = [];
-  for (let j = 2; j <= words.length - 2; j++) {
-    if (spokenPrefix(j) > 11 || spokenRest(j) < 4) continue;
-    const prev = words[j - 1];
-    const next = words[j];
-    let rank = -1;
-    if (/[.!?]["')\]]*$/.test(prev)) rank = 0;
-    else if (/[,;:]$/.test(prev)) rank = 1;
-    else if (/^(and|but|so|then|while|when)$/i.test(next)) rank = 2;
-    if (rank >= 0) seams.push({ j, rank, prefix: spokenPrefix(j) });
-  }
-  seams.sort((a, b) => a.rank - b.rank || b.prefix - a.prefix);
-  if (seams.length > 0) {
-    const { j } = seams[0];
-    return [
-      words.slice(0, j).join(" "),
-      capitalizeFirst(words.slice(j).join(" ")),
-    ];
-  }
-  // (c) Fallback: cut at 11 spoken words, leaving >= 4 for the rest
-  // (shorten the hook when the beat is only just over the limit).
-  const total = countWords(beat);
-  const targetPrefix = Math.min(11, total - 4);
-  let cut = words.length;
+  // (b) Best-scoring cut: hook 4–11 spoken words, rest >= 2 spoken
+  // words (a short rest merges into the next beat later). cutPenalty
+  // keeps the rest from starting with an auxiliary/relative
+  // continuation — the old rest>=4 rule forced exactly that split on
+  // a 12-word opener ("...a line developers | Have been waiting
+  // for."); scoring prefers the clause seam before the subject
+  // ("...crossed a line | Developers have been waiting for.").
+  // Longer hooks win ties via the distance term.
+  let cut = -1;
+  let bestScore = Infinity;
   for (let j = 2; j < words.length; j++) {
-    if (spokenPrefix(j) >= targetPrefix) {
+    const prefix = spokenPrefix(j);
+    const rest = spokenRest(j);
+    if (prefix > 11 || prefix < 4 || rest < 2) continue;
+    const score = cutPenalty(words, j) + (11 - prefix) * 0.7 + (rest < 4 ? 2 : 0);
+    if (score < bestScore) {
+      bestScore = score;
       cut = j;
-      break;
     }
   }
-  let hookWords = words.slice(0, cut);
+  if (cut === -1) {
+    // No candidate in range (punctuation-heavy beat): cut at 11
+    // spoken words, leaving >= 4 for the rest when possible.
+    const total = countWords(beat);
+    const targetPrefix = Math.min(11, Math.max(4, total - 4));
+    cut = words.length;
+    for (let j = 2; j < words.length; j++) {
+      if (spokenPrefix(j) >= targetPrefix) {
+        cut = j;
+        break;
+      }
+    }
+  }
+  const hookWords = words.slice(0, cut);
   while (
     hookWords.length > 1 &&
     /^[\p{P}]+$/u.test(hookWords[hookWords.length - 1])
@@ -354,13 +397,37 @@ function chunkWords(words, minWords, maxWords) {
   let i = 0;
   while (i < words.length) {
     let take = Math.min(maxWords, words.length - i);
-    // Prefer a natural seam (comma / conjunction) near the end of the chunk.
     if (words.length - i > maxWords) {
+      // Prefer a natural seam (comma / conjunction) near the end of
+      // the chunk — unless that seam strands a continuation (the
+      // next chunk starting with an auxiliary/relative fragment).
+      let seamFound = false;
       for (let j = take - 1; j >= Math.max(minWords, take - 4); j--) {
-        if (/[,;:]$/.test(words[j]) || /^(and|but|so|then|while|when)$/i.test(words[j + 1] || "")) {
+        if (
+          (/[,;:]$/.test(words[i + j]) ||
+            /^(and|but|so|then|while|when)$/i.test(words[i + j + 1] || "")) &&
+          cutPenalty(words, i + j + 1) < 6
+        ) {
           take = j + 1;
+          seamFound = true;
           break;
         }
+      }
+      // No clean seam and the raw word-count cut is a bad one (next
+      // chunk would start with have/is/that/which... or this chunk
+      // would end on a dangling function word): slide the cut back
+      // to the least-bad nearby point within the word budget.
+      if (!seamFound && cutPenalty(words, i + take) >= 6) {
+        let bestTake = take;
+        let bestScore = Infinity;
+        for (let t = Math.max(minWords, take - 6); t <= take; t++) {
+          const score = cutPenalty(words, i + t) + (take - t) * 0.8;
+          if (score < bestScore) {
+            bestScore = score;
+            bestTake = t;
+          }
+        }
+        take = bestTake;
       }
     }
     chunks.push(words.slice(i, i + take).join(" "));
@@ -369,6 +436,97 @@ function chunkWords(words, minWords, maxWords) {
   // Continuation chunks open a new scene beat, so they must read as a
   // sentence start — never a lowercase mid-sentence fragment.
   return chunks.map((c, idx) => (idx === 0 ? c : capitalizeFirst(c)));
+}
+
+/**
+ * Words that end a leading noun phrase: auxiliaries, modals,
+ * pronouns, prepositions, adverbs and common verbs (EN + ID). Used
+ * to extract the source's key subject for hook variations.
+ */
+const SUBJECT_STOP = new Set(
+  (
+    "just only really actually never always still now then already even also very more most less quite rather instead finally today yesterday tomorrow " +
+    "is are was were does do did has have had will would can could should may might must not no " +
+    "you we they he she it there here why how what when where who this that these those and but or so because if while " +
+    "of for with in on at by from as than into about between through after before during per via " +
+    "call calls say says show shows mean means prove proves reveal reveals work works run runs make makes take takes give gives keep keeps help helps let lets use uses get gets go goes come comes look looks seem seems feel feels become becomes turn turns start starts stop stops try tries want wants need needs know knows think thinks believe believes happen happens change changes grow grows fall falls rise rises move moves live lives win wins lose loses beat beats drive drives bring brings hold holds speak speaks write writes read reads learn learns build builds create creates produce produces deliver delivers save saves spend spends earn earns cost costs " +
+    "dan yang tidak bukan untuk dengan adalah bisa akan sudah juga ini itu kamu kita mereka dia kenapa bagaimana apakah jangan " +
+    "bekerja membuat menjadi berubah membantu menggunakan menjaga meningkatkan menurunkan menghasilkan membuktikan menunjukkan berarti terlihat terasa mulai berhenti mencoba ingin perlu tahu pikir percaya terjadi tumbuh jatuh naik turun hidup menang kalah belajar " +
+    "di ke dari pada dalam tentang antara setelah sebelum selama oleh karena agar supaya"
+  ).split(/\s+/),
+);
+
+/**
+ * Extract the source's key subject / noun phrase for topic-specific
+ * hook variations: a "your/my + noun" phrase first, then the leading
+ * noun phrase of the hook ("AI coding agents just crossed…" →
+ * "AI coding agents"), then a proper-noun phrase. Returns null when
+ * nothing usable is found. Deterministic.
+ */
+function extractKeySubject(base, source) {
+  const firstSentence = splitSentences(source || "")[0] || "";
+  const texts = [base, firstSentence].filter(Boolean);
+
+  for (const text of texts) {
+    const m = text.match(/\b(your|my)\s+([a-z][a-z-]*)(?:\s+([a-z][a-z-]*))?/i);
+    if (m && !SUBJECT_STOP.has(m[2].toLowerCase())) {
+      const words = [m[1].toLowerCase(), m[2].toLowerCase()];
+      if (
+        m[3] &&
+        !SUBJECT_STOP.has(m[3].toLowerCase()) &&
+        !/(ing|ed)$/i.test(m[3])
+      ) {
+        words.push(m[3].toLowerCase());
+      }
+      return words.join(" ");
+    }
+  }
+
+  for (const text of texts) {
+    const words = text
+      .replace(/[.!?]+$/, "")
+      .split(/\s+/)
+      .filter(Boolean);
+    const phrase = [];
+    for (const raw of words) {
+      const bare = bareWord(raw);
+      if (!bare) break;
+      if (phrase.length === 0 && /^(the|a|an)$/i.test(bare)) continue;
+      // Indonesian possessive after a noun ("otak kamu") belongs to
+      // the subject phrase even though kamu/kita are stopwords alone.
+      if (phrase.length > 0 && /^(kamu|kita)$/i.test(bare)) {
+        phrase.push(raw.replace(/[,;:]+$/, ""));
+        break;
+      }
+      if (SUBJECT_STOP.has(bare)) break;
+      // A past-tense verb after the opening words ends the phrase
+      // ("agents crossed", "ETFs printed"); an opening -ed adjective
+      // ("Hidden costs") is allowed.
+      if (phrase.length > 0 && /ed$/i.test(bare)) break;
+      phrase.push(raw.replace(/[,;:]+$/, ""));
+      if (phrase.length >= 4 || /[,;:]$/.test(raw)) break;
+    }
+    if (phrase.length === 0) continue;
+    const generic = new Set(["week", "time", "way", "thing", "question", "truth", "fact"]);
+    if (phrase.length === 1 && generic.has(bareWord(phrase[0]))) continue;
+    if (!phrase.some((w) => bareWord(w).length >= 3)) continue;
+    // Sentence-initial Titlecase with an all-lowercase tail is just
+    // capitalisation, not a proper noun ("Scientists" → "scientists",
+    // "Otak kamu" → "otak kamu"); "Bitcoin ETFs" / "AI coding
+    // agents" keep their capitals.
+    if (
+      /^[A-Z][a-z]+$/.test(phrase[0]) &&
+      phrase.slice(1).every((w) => /^[a-z]/.test(w))
+    ) {
+      phrase[0] = phrase[0].toLowerCase();
+    }
+    return phrase.join(" ");
+  }
+
+  const proper = `${base} ${source || ""}`.match(
+    /\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)\b/,
+  );
+  return proper ? proper[1] : null;
 }
 
 function buildHookVariations(primaryHook, source, language) {
@@ -402,24 +560,45 @@ function buildHookVariations(primaryHook, source, language) {
       baseWords,
     );
 
+  // No number in the source: derive Options 2 & 3 from the key
+  // subject instead of unrelated generic phrasing, with verb
+  // agreement for plural subjects ("Why do AI coding agents…").
+  const subject = keyNumber ? null : extractKeySubject(base, source);
+  const subjectLastWord = subject ? bareWord(subject.split(/\s+/).pop()) : "";
+  const subjectPlural =
+    /s$/i.test(subjectLastWord) && !/(ss|us|is)$/i.test(subjectLastWord);
+  // An English possessive phrase ("your brain") must not leak into
+  // the Indonesian templates; proper nouns and Indonesian subjects
+  // are fine there.
+  const subjectUsableId =
+    subject && !/^(your|my)\b/i.test(subject);
+
   const candidates = isIndonesian
     ? [
         base,
         keyNumber
           ? `Kenapa aturan ${keyNumber} ini diam-diam mengubah segalanya?`
-          : "Kenapa cara lama ini diam-diam bikin hasilmu mentok?",
-        cleanBase && baseWordsAreIndonesian
-          ? `Berhenti menebak — fakta soal ${baseWords} ini mengejutkan.`
-          : "Berhenti asal tebak — ada pola tersembunyi yang mengubah segalanya.",
+          : subjectUsableId
+            ? `Kenapa ${subject} bekerja tidak seperti yang kamu kira?`
+            : "Kenapa cara lama ini diam-diam bikin hasilmu mentok?",
+        keyNumber || !subjectUsableId
+          ? cleanBase && baseWordsAreIndonesian
+            ? `Berhenti menebak — fakta soal ${baseWords} ini mengejutkan.`
+            : "Berhenti asal tebak — ada pola tersembunyi yang mengubah segalanya."
+          : `Semua yang kamu tahu soal ${subject} ternyata kebalik.`,
       ]
     : [
         base,
         keyNumber
           ? `Why does a ${keyNumber.replace(/s$/, "")} approach beat brute-force effort?`
-          : "Why does trying harder actually backfire right when it counts?",
+          : subject
+            ? `Why ${subjectPlural ? "do" : "does"} ${subject} work nothing like you've been told?`
+            : "Why does trying harder actually backfire right when it counts?",
         keyNumber
           ? `Stop forcing it — ${keyNumber.replace(/s$/, "")} is what actually drives results.`
-          : "Stop guessing: the real mechanism works completely backwards.",
+          : subject
+            ? `Everything you know about ${subject} is backwards.`
+            : "Stop guessing: the real mechanism works completely backwards.",
       ];
 
   const unique = [];
@@ -601,7 +780,9 @@ export function generateHeuristic({
   while (changed) {
     changed = false;
     for (let i = 0; i < beats.length; i++) {
-      if (countWords(beats[i]) >= 8 || beats.length <= 2) continue;
+      // Never merge the hook (index 0) forward either — a short hook
+      // is deliberate and must stay under 12 words.
+      if (i === 0 || countWords(beats[i]) >= 8 || beats.length <= 2) continue;
       const next = beats[i + 1];
       if (next && countWords(beats[i]) + countWords(next) <= 22) {
         beats.splice(i, 2, `${beats[i]} ${next}`);
@@ -624,22 +805,45 @@ export function generateHeuristic({
   // previous beat when it fits (the hook stays under 12 words);
   // otherwise capitalise the beat start so it still reads as a fresh
   // sentence.
+  const isAuxFragment = (text) =>
+    !/[?]$/.test(text.trim()) &&
+    /^(have|has|had)\s+(been|being)\b/i.test(text.trim());
   for (let i = 1; i < beats.length; i++) {
     const sentences = splitSentences(beats[i]);
     if (sentences.length < 2) {
+      // Whole beat is an auxiliary fragment: fold it back into the
+      // previous beat when it fits (never the closing beat).
+      if (isAuxFragment(beats[i]) && i < beats.length - 1) {
+        const prev = beats[i - 1];
+        const limit = i - 1 === 0 ? 11 : 22;
+        if (countWords(prev) + countWords(beats[i]) <= limit) {
+          const folded = beats[i].replace(/^[A-Z]/, (c) => c.toLowerCase());
+          beats[i - 1] = `${prev} ${folded}`;
+          beats.splice(i, 1);
+          i--;
+          continue;
+        }
+      }
       if (/^[a-z]/.test(beats[i].trim())) beats[i] = capitalizeFirst(beats[i]);
       continue;
     }
     const first = sentences[0];
     const startsLowercase = /^[a-z]/.test(beats[i].trim());
-    const loneWordPrefix = countWords(first) < 3;
+    // Auxiliary-continuation fragment ("Have been waiting for. …"):
+    // a split stranded the verb phrase at this beat's start. Narrow
+    // pattern so legit question openers ("Have you ever…?") survive.
+    const auxFragment = isAuxFragment(first);
+    const loneWordPrefix = countWords(first) < 3 || auxFragment;
     if (!startsLowercase && !loneWordPrefix) continue;
     const prev = beats[i - 1];
     const limit = i - 1 === 0 ? 11 : 22;
     // Never fold the closing beat's opening back into the previous
     // beat — its words stay in the final scene.
     if (loneWordPrefix && i < beats.length - 1 && countWords(prev) + countWords(first) <= limit) {
-      beats[i - 1] = `${prev} ${first}`;
+      const folded = auxFragment
+        ? first.replace(/^[A-Z]/, (c) => c.toLowerCase())
+        : first;
+      beats[i - 1] = `${prev} ${folded}`;
       const rest = beats[i].slice(first.length).trim();
       if (rest) {
         beats[i] = capitalizeFirst(rest);
