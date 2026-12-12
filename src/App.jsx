@@ -18,6 +18,8 @@ import {
   engineLabel,
   loadUiLang,
   saveUiLang,
+  loadScriptLang,
+  saveScriptLang,
 } from "./services/storage.js";
 import { createTranslator } from "./i18n/translations.js";
 import {
@@ -97,7 +99,15 @@ export default function App() {
   const [preset, setPreset] = useState(DEFAULT_PRESET);
   const [targetDuration, setTargetDuration] = useState(45);
   const [maxClip, setMaxClip] = useState(10);
-  const [language, setLanguage] = useState("Indonesian");
+  // Script language: a saved choice wins; fresh users default to the
+  // UI language instead of a hardcoded Indonesian.
+  const [language, setLanguage] = useState(
+    () => loadScriptLang() ?? (loadUiLang() === "id" ? "Indonesian" : "English"),
+  );
+  const handleLanguageChange = useCallback((lang) => {
+    setLanguage(lang);
+    saveScriptLang(lang);
+  }, []);
   const [rawScenes, setRawScenes] = useState([]);
   const [generating, setGenerating] = useState(false);
   const [notice, setNotice] = useState(null);
@@ -121,6 +131,8 @@ export default function App() {
 
   const toastTimer = useRef(null);
   const playSession = useRef(0);
+  const playTimers = useRef([]);
+  const audioNoticeShown = useRef(false);
 
   const showToast = useCallback((message) => {
     setToast(message);
@@ -134,20 +146,27 @@ export default function App() {
   );
   const telemetry = useMemo(() => computeTelemetry(scenes, t), [scenes, t]);
 
-  // Stop any speech when the component unmounts.
+  const clearPlayTimers = useCallback(() => {
+    playTimers.current.forEach((id) => window.clearTimeout(id));
+    playTimers.current = [];
+  }, []);
+
+  // Stop speech + visual timers when the component unmounts.
   useEffect(() => {
     return () => {
+      clearPlayTimers();
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     };
-  }, []);
+  }, [clearPlayTimers]);
 
   const stopAudio = useCallback(() => {
     playSession.current += 1;
+    clearPlayTimers();
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     setIsPlaying(false);
     setActiveSceneId(null);
     setSpeakingSceneId(null);
-  }, []);
+  }, [clearPlayTimers]);
 
   const handlePresetChange = useCallback((name) => {
     setPreset(name);
@@ -222,10 +241,7 @@ export default function App() {
         {
           sceneId: `scene-${Date.now()}`,
           role: "CONTEXT",
-          voiceover:
-            language === "Indonesian"
-              ? "Tulis narasi untuk scene baru ini."
-              : "Write the narration for this new scene.",
+          voiceover: t("newSceneNarration"),
           visualPrompt:
             "Character stands center frame with open, expressive posture, gesturing naturally as they speak",
           cameraDirection: "slow push-in",
@@ -233,7 +249,7 @@ export default function App() {
       ];
       return reassignRoles(next);
     });
-  }, [language]);
+  }, [t]);
 
   const handleDeleteScene = useCallback((index) => {
     stopAudio();
@@ -241,6 +257,7 @@ export default function App() {
   }, [stopAudio]);
 
   const handleMoveScene = useCallback((index, direction) => {
+    stopAudio();
     setRawScenes((prev) => {
       const next = [...prev];
       const target = index + direction;
@@ -248,7 +265,7 @@ export default function App() {
       [next[index], next[target]] = [next[target], next[index]];
       return reassignRoles(next);
     });
-  }, []);
+  }, [stopAudio]);
 
   const pickVoice = useCallback((langCode) => {
     if (!("speechSynthesis" in window)) return null;
@@ -261,85 +278,193 @@ export default function App() {
     );
   }, []);
 
-  const speakOne = useCallback(
-    (text, langCode, onStart, onEnd) => {
-      const clean = cleanForTts(text);
-      if (!clean) {
-        onEnd();
+  // One-time notice when this browser can't actually speak — the
+  // visual preview still runs either way.
+  const showAudioNotice = useCallback(() => {
+    if (audioNoticeShown.current) return;
+    audioNoticeShown.current = true;
+    showToast(t("audioPreviewUnavailable"));
+  }, [showToast, t]);
+
+  // True when speechSynthesis exists AND has at least one voice.
+  // Voices often load async, so wait briefly for `voiceschanged`.
+  const checkVoices = useCallback(
+    () =>
+      new Promise((resolve) => {
+        if (!("speechSynthesis" in window)) {
+          resolve(false);
+          return;
+        }
+        const synth = window.speechSynthesis;
+        if (synth.getVoices().length > 0) {
+          resolve(true);
+          return;
+        }
+        let done = false;
+        const finish = (value) => {
+          if (done) return;
+          done = true;
+          if (synth.removeEventListener) {
+            synth.removeEventListener("voiceschanged", onChange);
+          }
+          resolve(value);
+        };
+        const onChange = () => {
+          if (synth.getVoices().length > 0) finish(true);
+        };
+        if (synth.addEventListener) {
+          synth.addEventListener("voiceschanged", onChange);
+        }
+        window.setTimeout(() => finish(synth.getVoices().length > 0), 600);
+      }),
+    [],
+  );
+
+  /**
+   * Run a preview: the VISUAL timeline (scene highlight / caption
+   * advancement, proportional to each scene's speechSec) runs on
+   * timers and always advances; speechSynthesis is best-effort
+   * accompaniment. Playing state ends when both the visuals and the
+   * audio are done, with a safety timeout so the UI can never get
+   * stuck if utterance events never fire. Caller must stopAudio()
+   * first (which bumps the session) and set the playing state.
+   */
+  const runPreview = useCallback(
+    ({ items, langCode, onScene, onFinish }) => {
+      const session = playSession.current;
+      const later = (fn, ms) => {
+        const id = window.setTimeout(() => {
+          if (playSession.current === session) fn();
+        }, ms);
+        playTimers.current.push(id);
+      };
+      let visualsDone = false;
+      let audioDone = !("speechSynthesis" in window);
+      let finished = false;
+      const finish = () => {
+        if (finished || playSession.current !== session) return;
+        finished = true;
+        clearPlayTimers();
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        onFinish();
+      };
+      const maybeFinish = () => {
+        if (visualsDone && audioDone) finish();
+      };
+      const failAudio = () => {
+        if (audioDone) return;
+        audioDone = true;
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        showAudioNotice();
+        maybeFinish();
+      };
+
+      // Visual timeline — independent of speech success.
+      let offsetMs = 0;
+      items.forEach((item, i) => {
+        if (i > 0 && onScene) {
+          const sceneId = item.sceneId;
+          later(() => onScene(sceneId), offsetMs);
+        }
+        offsetMs += Math.max(item.speechSec || 0, 0.8) * 1000;
+      });
+      later(() => {
+        visualsDone = true;
+        maybeFinish();
+      }, offsetMs + 120);
+      // Safety net: reset even if onend/onerror never fire.
+      later(finish, offsetMs * 1.6 + 5000);
+
+      if (audioDone) {
+        showAudioNotice();
         return;
       }
-      const utter = new SpeechSynthesisUtterance(clean);
-      utter.lang = langCode === "id" ? "id-ID" : "en-US";
-      utter.rate = 1.0;
-      const voice = pickVoice(langCode);
-      if (voice) utter.voice = voice;
-      utter.onstart = onStart;
-      utter.onend = onEnd;
-      utter.onerror = onEnd;
-      window.speechSynthesis.speak(utter);
+      checkVoices().then((ok) => {
+        if (!ok && playSession.current === session) failAudio();
+      });
+
+      let pending = 0;
+      let started = false;
+      items.forEach((item) => {
+        const clean = cleanForTts(item.voiceover);
+        if (!clean) return;
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.lang = langCode === "id" ? "id-ID" : "en-US";
+        utter.rate = 1.0;
+        const voice = pickVoice(langCode);
+        if (voice) utter.voice = voice;
+        pending += 1;
+        utter.onstart = () => {
+          started = true;
+        };
+        utter.onend = () => {
+          pending -= 1;
+          if (pending <= 0) {
+            audioDone = true;
+            maybeFinish();
+          }
+        };
+        utter.onerror = (event) => {
+          // Our own cancel() surfaces as interrupted/canceled — ignore.
+          if (event.error === "interrupted" || event.error === "canceled") {
+            return;
+          }
+          failAudio();
+        };
+        try {
+          window.speechSynthesis.speak(utter);
+        } catch {
+          failAudio();
+        }
+      });
+      if (pending === 0) {
+        audioDone = true;
+      } else {
+        // Voices exist but nothing ever starts speaking (headless /
+        // blocked synthesis): fall back to visuals-only with a notice.
+        later(() => {
+          if (!started) failAudio();
+        }, 3000);
+      }
     },
-    [pickVoice],
+    [checkVoices, clearPlayTimers, pickVoice, showAudioNotice],
   );
 
   const handlePreviewAudio = useCallback(() => {
-    if (!("speechSynthesis" in window)) {
-      showToast(t("speechUnsupported"));
-      return;
-    }
     if (scenes.length === 0) return;
     stopAudio();
-    const session = playSession.current + 1;
-    playSession.current = session;
-    const langCode = language === "Indonesian" ? "id" : "en";
+    // Enter the playing state immediately — feedback must not depend
+    // on speechSynthesis producing sound.
     setIsPlaying(true);
-    let idx = 0;
-    const speakNext = () => {
-      if (playSession.current !== session) return;
-      if (idx >= scenes.length) {
+    setActiveSceneId(scenes[0].sceneId);
+    runPreview({
+      items: scenes,
+      langCode: language === "Indonesian" ? "id" : "en",
+      onScene: setActiveSceneId,
+      onFinish: () => {
         setIsPlaying(false);
         setActiveSceneId(null);
-        return;
-      }
-      const scene = scenes[idx];
-      setActiveSceneId(scene.sceneId);
-      speakOne(
-        scene.voiceover,
-        langCode,
-        null,
-        () => {
-          idx += 1;
-          speakNext();
-        },
-      );
-    };
-    speakNext();
-  }, [scenes, language, speakOne, stopAudio, showToast, t]);
+      },
+    });
+  }, [scenes, language, runPreview, stopAudio]);
 
   const handlePlayScene = useCallback(
     (index) => {
-      if (!("speechSynthesis" in window)) {
-        showToast(t("speechUnsupported"));
-        return;
-      }
-      stopAudio();
-      const session = playSession.current + 1;
-      playSession.current = session;
       const scene = scenes[index];
       if (!scene) return;
+      stopAudio();
       setSpeakingSceneId(scene.sceneId);
       setActiveSceneId(scene.sceneId);
-      speakOne(
-        scene.voiceover,
-        language === "Indonesian" ? "id" : "en",
-        null,
-        () => {
-          if (playSession.current !== session) return;
+      runPreview({
+        items: [scene],
+        langCode: language === "Indonesian" ? "id" : "en",
+        onFinish: () => {
           setSpeakingSceneId(null);
           setActiveSceneId(null);
         },
-      );
+      });
     },
-    [scenes, language, speakOne, stopAudio, showToast, t],
+    [scenes, language, runPreview, stopAudio],
   );
 
   const handleCopy = useCallback(
@@ -456,6 +581,12 @@ export default function App() {
     setHistory(deleteProjectFromHistory(id));
   }, []);
 
+  // Effective engine: an AI provider without a key falls back to the
+  // Built-in heuristic, which keeps the source material's language.
+  const usingBuiltIn =
+    engineConfig.provider === "heuristic" ||
+    !engineConfig[`${engineConfig.provider}Key`];
+
   const handleSaveEngine = useCallback((config) => {
     setEngineConfig(config);
     saveEngineConfig(config);
@@ -487,7 +618,8 @@ export default function App() {
           maxClip={maxClip}
           setMaxClip={setMaxClip}
           language={language}
-          setLanguage={setLanguage}
+          setLanguage={handleLanguageChange}
+          scriptLangNote={usingBuiltIn ? t("builtInLangNote") : null}
           onGenerate={handleGenerate}
           generating={generating}
           engineNote={

@@ -45,6 +45,8 @@ export const TRANSLATIONS = {
     language: "Language",
     langIndonesian: "Indonesian",
     langEnglish: "English",
+    builtInLangNote:
+      "The Built-in engine keeps your source material's language. The Indonesian/English choice applies when an AI provider (Gemini, OpenAI, or OpenRouter) generates the script.",
     generate: "Generate Retention Blueprint",
     generating: "Generating blueprint...",
 
@@ -63,6 +65,8 @@ export const TRANSLATIONS = {
     timelineLength: "Timeline Length",
     overTargetBy: "over target by {x}s",
     withinTarget: "within {d}s target",
+    scriptDoesNotFit:
+      "Script doesn't fit the clips: {speech}s of speech vs {timeline}s of timeline. Shorten the lines or raise Max Clip Length.",
     stopPreview: "Stop Preview",
     previewFullAudio: "Preview Full Audio",
     copyCleanVoiceover: "Copy Clean Voiceover",
@@ -182,6 +186,9 @@ export const TRANSLATIONS = {
     blueprintHeuristic: "Blueprint generated with the built-in engine",
     blueprintWith: "Blueprint generated with {engine}",
     speechUnsupported: "Speech synthesis is not supported in this browser.",
+    audioPreviewUnavailable:
+      "Audio preview isn't available in this browser — showing the visual preview only.",
+    newSceneNarration: "Write the narration for this new scene.",
     copiedClipboard: "Copied to clipboard",
     copyFailed: "Copy failed — select and copy manually",
     jsonExported: "Production JSON exported",
@@ -252,6 +259,8 @@ export const TRANSLATIONS = {
     language: "Bahasa",
     langIndonesian: "Indonesia",
     langEnglish: "Inggris",
+    builtInLangNote:
+      "Engine bawaan mempertahankan bahasa materi sumbermu. Pilihan Indonesia/Inggris berlaku saat provider AI (Gemini, OpenAI, atau OpenRouter) yang membuat naskahnya.",
     generate: "Buat Blueprint Retensi",
     generating: "Membuat blueprint...",
 
@@ -270,6 +279,8 @@ export const TRANSLATIONS = {
     timelineLength: "Panjang Timeline",
     overTargetBy: "melebihi target {x} dtk",
     withinTarget: "dalam target {d} dtk",
+    scriptDoesNotFit:
+      "Naskah tidak muat di klip: ucapan {speech} dtk vs timeline {timeline} dtk. Persingkat kalimatnya atau naikkan Durasi Maks. Klip.",
     stopPreview: "Berhenti",
     previewFullAudio: "Putar Semua Audio",
     copyCleanVoiceover: "Salin Voiceover",
@@ -389,6 +400,9 @@ export const TRANSLATIONS = {
     blueprintHeuristic: "Blueprint dibuat dengan engine bawaan",
     blueprintWith: "Blueprint dibuat dengan {engine}",
     speechUnsupported: "Sintesis suara tidak didukung browser ini.",
+    audioPreviewUnavailable:
+      "Preview audio tidak tersedia di browser ini — hanya menampilkan preview visual.",
+    newSceneNarration: "Tulis narasi untuk scene baru ini.",
     copiedClipboard: "Disalin ke clipboard",
     copyFailed: "Gagal menyalin — pilih dan salin manual",
     jsonExported: "JSON produksi diekspor",

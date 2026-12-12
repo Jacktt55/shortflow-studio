@@ -23,6 +23,7 @@ export default function LeftPanel({
   setMaxClip,
   language,
   setLanguage,
+  scriptLangNote,
   onGenerate,
   generating,
   engineNote,
@@ -301,6 +302,11 @@ export default function LeftPanel({
               </button>
             ))}
           </div>
+          {scriptLangNote && (
+            <p className="mt-1.5 text-[11.5px] leading-relaxed text-faint">
+              {scriptLangNote}
+            </p>
+          )}
         </div>
       </div>
 

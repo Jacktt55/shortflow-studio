@@ -3,11 +3,15 @@
  * History: shortflow_history_v1 (bounded to the latest 20 projects).
  * Engine config: shortflow_engine_v1 (API provider + keys, browser-only).
  * UI language: shortflow_ui_lang_v1 ("en" | "id", defaults to "en").
+ * Script language: shortflow_script_lang_v1 ("Indonesian" | "English";
+ * unset until the user picks one, so fresh users can default to the
+ * UI language).
  */
 
 export const HISTORY_KEY = "shortflow_history_v1";
 export const ENGINE_KEY = "shortflow_engine_v1";
 export const UI_LANG_KEY = "shortflow_ui_lang_v1";
+export const SCRIPT_LANG_KEY = "shortflow_script_lang_v1";
 const HISTORY_LIMIT = 20;
 
 /** Interface language ("en" | "id"). Defaults to "en". */
@@ -23,6 +27,27 @@ export function loadUiLang() {
 export function saveUiLang(lang) {
   try {
     localStorage.setItem(UI_LANG_KEY, lang === "id" ? "id" : "en");
+  } catch {
+    // ignore
+  }
+}
+
+/** Saved script language, or null if the user never picked one. */
+export function loadScriptLang() {
+  try {
+    const raw = localStorage.getItem(SCRIPT_LANG_KEY);
+    return raw === "Indonesian" || raw === "English" ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveScriptLang(lang) {
+  try {
+    localStorage.setItem(
+      SCRIPT_LANG_KEY,
+      lang === "Indonesian" ? "Indonesian" : "English",
+    );
   } catch {
     // ignore
   }

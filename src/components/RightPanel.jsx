@@ -21,6 +21,7 @@ import {
   Check,
   Captions,
   NotebookText,
+  TriangleAlert,
 } from "lucide-react";
 import SceneCard from "./SceneCard.jsx";
 import {
@@ -29,6 +30,7 @@ import {
   formatSeconds,
   formatClock,
   formatVisualPromptForTool,
+  pacingFit,
   splitIntoCues,
 } from "../utils/pacing.js";
 
@@ -189,7 +191,10 @@ export default function RightPanel({
   t,
 }) {
   const hook = telemetry.hook;
-  const overTarget = telemetry.totalSec > targetDuration + 0.5;
+  // Judged on speech time vs target — the clip timeline is capped by
+  // Max Clip Length and must not make an over-long script look fine.
+  const fit = pacingFit(telemetry.speechSec, telemetry.totalSec, targetDuration);
+  const overTarget = fit.overTarget;
   const [activeTab, setActiveTab] = useState("blueprint");
   // Compact view: collapse every card's Visual & Motion Prompt block so
   // voiceovers can be scanned without excessive scrolling. Each card can
@@ -275,7 +280,7 @@ export default function RightPanel({
             label={t("estSpeechTime")}
             value={formatClock(telemetry.speechSec)}
             sub={t("atWpm", { d: targetDuration })}
-            accent="text-emerald"
+            accent={overTarget ? "text-amber" : "text-emerald"}
           />
           <Stat
             icon={Film}
@@ -290,12 +295,23 @@ export default function RightPanel({
             value={formatSeconds(telemetry.totalSec)}
             sub={
               overTarget
-                ? t("overTargetBy", { x: (telemetry.totalSec - targetDuration).toFixed(1) })
+                ? t("overTargetBy", { x: fit.overBy.toFixed(1) })
                 : t("withinTarget", { d: targetDuration })
             }
-            accent={overTarget ? "text-amber" : "text-emerald"}
+            accent={overTarget || !fit.fitsClips ? "text-amber" : "text-emerald"}
           />
         </div>
+        {scenes.length > 0 && !fit.fitsClips && (
+          <div className="mt-2 flex items-start gap-2 rounded-lg border border-violet-400/50 bg-violet-400/10 px-3 py-2.5 text-[12.5px] leading-relaxed text-violet-300">
+            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>
+              {t("scriptDoesNotFit", {
+                speech: telemetry.speechSec.toFixed(1),
+                timeline: telemetry.totalSec.toFixed(1),
+              })}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Segmented 4-tab bar */}

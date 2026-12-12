@@ -391,6 +391,25 @@ export function computeTelemetry(derivedScenes, t = createTranslator("en")) {
   return { totalWords, speechSec, totalSec, hook };
 }
 
+/**
+ * Honest fit judgement for the telemetry panel.
+ *
+ * The within/over-target call is based on total SPEECH time vs the
+ * target duration — never on the clip timeline, which is capped by
+ * Max Clip Length and can look "within target" while the spoken
+ * script is far longer. `fitsClips` is false when total speech
+ * exceeds the total (capped) timeline, i.e. the script cannot be
+ * spoken inside the clips as allocated.
+ */
+export function pacingFit(speechSec, totalSec, targetDuration) {
+  return {
+    overTarget: speechSec > targetDuration + 0.5,
+    overBy: speechSec - targetDuration,
+    fitsClips: speechSec <= totalSec + 0.05,
+    overflowSec: speechSec - totalSec,
+  };
+}
+
 /** Join all scene voiceovers into one clean TTS-ready script. */
 export function buildCleanTtsScript(scenes) {
   return scenes
