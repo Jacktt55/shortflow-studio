@@ -1,16 +1,81 @@
-import { useState } from "react";
-import { X, KeyRound, ShieldCheck, Cpu, Sparkles, Route, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  X,
+  KeyRound,
+  ShieldCheck,
+  Cpu,
+  Sparkles,
+  Route,
+  Trash2,
+  Zap,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+} from "lucide-react";
+import { testEngineConnection } from "../services/generator.js";
+
+const GEMINI_MODEL_CHIPS = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.0-flash"];
 
 export default function ApiEngineModal({ open, config, onClose, onSave, t }) {
   const [local, setLocal] = useState(config);
+  const [testState, setTestState] = useState({ status: "idle", message: "" });
+  const testRunRef = useRef(0);
+
+  // Re-sync from the saved config every time the modal opens, so
+  // unsaved edits from a previous open never linger. Done with the
+  // adjust-state-during-render pattern (React docs) instead of an
+  // effect, which the set-state-in-effect lint rule rejects.
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) {
+      setLocal(config);
+      setTestState({ status: "idle", message: "" });
+    }
+  }
+
+  // Invalidate any test started in a previous modal session so its
+  // result can't land after a reopen. Ref write only — no setState.
+  useEffect(() => {
+    if (open) testRunRef.current += 1;
+  }, [open]);
 
   if (!open) return null;
 
-  const set = (patch) => setLocal((prev) => ({ ...prev, ...patch }));
+  const set = (patch) => {
+    setLocal((prev) => ({ ...prev, ...patch }));
+    // Any field/provider change invalidates previous test feedback
+    // (and an in-flight test result, via the run counter).
+    testRunRef.current += 1;
+    setTestState((prev) =>
+      prev.status === "idle" ? prev : { status: "idle", message: "" },
+    );
+  };
 
   const handleSave = () => {
-    onSave(local);
+    onSave({
+      ...local,
+      geminiKey: (local.geminiKey || "").trim(),
+      geminiModel: (local.geminiModel || "").trim(),
+      openaiKey: (local.openaiKey || "").trim(),
+      openaiModel: (local.openaiModel || "").trim(),
+      openrouterKey: (local.openrouterKey || "").trim(),
+      openrouterModel: (local.openrouterModel || "").trim(),
+    });
     onClose();
+  };
+
+  const handleTest = async () => {
+    const run = ++testRunRef.current;
+    setTestState({ status: "testing", message: "" });
+    // Test the current (unsaved) field values; testEngineConnection
+    // trims key/model itself and never throws.
+    const result = await testEngineConnection(local);
+    if (testRunRef.current !== run) return; // fields changed mid-test
+    setTestState({
+      status: result.ok ? "success" : "error",
+      message: result.message,
+    });
   };
 
   const handleClearKeys = () => {
@@ -85,6 +150,22 @@ export default function ApiEngineModal({ open, config, onClose, onSave, t }) {
                 onChange={(e) => set({ geminiModel: e.target.value })}
                 className="h-9 w-full rounded-lg border border-line bg-canvas px-3 text-[13px] text-ink focus:border-amber/60 focus:outline-none focus:ring-1 focus:ring-amber/40"
               />
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {GEMINI_MODEL_CHIPS.map((chipModel) => (
+                  <button
+                    key={chipModel}
+                    type="button"
+                    onClick={() => set({ geminiModel: chipModel })}
+                    className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                      (local.geminiModel || "").trim() === chipModel
+                        ? "border-amber/60 bg-amber/10 text-amber"
+                        : "border-line bg-canvas text-muted hover:border-muted/40 hover:text-ink"
+                    }`}
+                  >
+                    {chipModel}
+                  </button>
+                ))}
+              </div>
             </div>
             <div>
               <label htmlFor="gemini-key" className="mb-1.5 block text-[12px] font-medium text-muted">
@@ -171,6 +252,38 @@ export default function ApiEngineModal({ open, config, onClose, onSave, t }) {
             <p className="text-[12px] leading-relaxed text-faint">
               {t("openrouterNote")}
             </p>
+          </div>
+        )}
+
+        {local.provider !== "heuristic" && (
+          <div className="mb-4">
+            <button
+              type="button"
+              onClick={handleTest}
+              disabled={testState.status === "testing"}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-[13px] font-semibold text-ink transition-colors hover:border-amber/60 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {testState.status === "testing" ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Zap className="h-4 w-4 text-amber" />
+              )}
+              {testState.status === "testing"
+                ? t("testingConnection")
+                : t("testConnection")}
+            </button>
+            {testState.status === "success" && (
+              <p className="mt-2 flex items-start gap-1.5 rounded-lg border border-emerald/30 bg-emerald/10 px-3 py-2 text-[12.5px] leading-relaxed text-emerald">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{t("connectionOk", { detail: testState.message })}</span>
+              </p>
+            )}
+            {testState.status === "error" && (
+              <p className="mt-2 flex items-start gap-1.5 rounded-lg border border-rose-400/30 bg-rose-400/10 px-3 py-2 text-[12.5px] leading-relaxed text-rose-300">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{t("connectionFailed", { detail: testState.message })}</span>
+              </p>
+            )}
           </div>
         )}
 

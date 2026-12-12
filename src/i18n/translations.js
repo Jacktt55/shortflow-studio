@@ -176,6 +176,10 @@ export const TRANSLATIONS = {
     saveEngine: "Save Engine Settings",
     clearKeys: "Clear keys",
     clearKeysTitle: "Remove stored API keys",
+    testConnection: "Test Connection",
+    testingConnection: "Testing...",
+    connectionOk: "Connected: {detail}",
+    connectionFailed: "Connection failed: {detail}",
 
     // App — notices, toasts, footer
     pasteFirst:
@@ -390,6 +394,10 @@ export const TRANSLATIONS = {
     saveEngine: "Simpan Pengaturan Engine",
     clearKeys: "Hapus key",
     clearKeysTitle: "Hapus API key yang tersimpan",
+    testConnection: "Tes Koneksi",
+    testingConnection: "Menguji...",
+    connectionOk: "Terhubung: {detail}",
+    connectionFailed: "Koneksi gagal: {detail}",
 
     // App — notices, toasts, footer
     pasteFirst:

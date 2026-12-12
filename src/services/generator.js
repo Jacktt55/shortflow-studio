@@ -746,7 +746,30 @@ function normaliseScenes(raw, fallbackScenes, language = "English") {
   return ensureUniqueVisuals(scenes);
 }
 
+/**
+ * Extract the exact provider error reason from a non-OK response.
+ * Gemini, OpenAI, and OpenRouter all return { error: { message } }
+ * JSON bodies; fall back to a status-only message when the body has
+ * no usable message or isn't JSON at all.
+ */
+export async function extractApiError(res, provider) {
+  let detail = "";
+  try {
+    const errData = await res.json();
+    detail = errData?.error?.message || "";
+  } catch {
+    // Body wasn't JSON — fall through to the status-based message.
+  }
+  return detail
+    ? `${provider} API error (HTTP ${res.status}): ${detail}`
+    : `${provider} API error (HTTP ${res.status})`;
+}
+
 async function callGemini({ apiKey, model, source, targetDuration, maxClip, language }) {
+  // Trim at the point of use so keys/models pasted with stray
+  // whitespace or newlines still work.
+  const key = (apiKey || "").trim();
+  const modelId = (model || "").trim();
   const sceneCount = Math.max(3, Math.min(10, Math.round(targetDuration / 7.5)));
   const userPrompt = [
     `Target duration: ${targetDuration}s. Max clip length: ${maxClip}s.`,
@@ -756,7 +779,7 @@ async function callGemini({ apiKey, model, source, targetDuration, maxClip, lang
   ].join("\n\n");
 
   const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(key)}`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -766,21 +789,23 @@ async function callGemini({ apiKey, model, source, targetDuration, maxClip, lang
         generationConfig: {
           responseMimeType: "application/json",
           temperature: 0.7,
-          maxOutputTokens: 2048,
+          maxOutputTokens: 4096,
         },
       }),
     },
   );
   if (!res.ok) {
-    throw new Error(`Gemini API error: ${res.status} ${res.statusText}`);
+    throw new Error(await extractApiError(res, "Gemini"));
   }
   const data = await res.json();
   const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
-  const parsed = JSON.parse(text);
+  const parsed = parseScenesJson(text);
   return parsed?.scenes || parsed;
 }
 
 async function callOpenAI({ apiKey, model, source, targetDuration, maxClip, language }) {
+  const key = (apiKey || "").trim();
+  const modelId = (model || "").trim();
   const sceneCount = Math.max(3, Math.min(10, Math.round(targetDuration / 7.5)));
   const userPrompt = [
     `Target duration: ${targetDuration}s. Max clip length: ${maxClip}s.`,
@@ -793,45 +818,53 @@ async function callOpenAI({ apiKey, model, source, targetDuration, maxClip, lang
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
+      Authorization: `Bearer ${key}`,
     },
     body: JSON.stringify({
-      model,
+      model: modelId,
       messages: [
         { role: "system", content: RETENTION_SYSTEM_PROMPT },
         { role: "user", content: userPrompt },
       ],
       response_format: { type: "json_object" },
       temperature: 0.7,
-      max_tokens: 2048,
+      max_tokens: 4096,
     }),
   });
   if (!res.ok) {
-    throw new Error(`OpenAI API error: ${res.status} ${res.statusText}`);
+    throw new Error(await extractApiError(res, "OpenAI"));
   }
   const data = await res.json();
   const text = data?.choices?.[0]?.message?.content || "";
-  const parsed = JSON.parse(text);
+  const parsed = parseScenesJson(text);
   return parsed?.scenes || parsed;
 }
 
 /**
- * Parse LLM output that should be a JSON object. Tries a direct parse
- * first, then extracts the first {...} block — some OpenRouter models
- * wrap the JSON in prose or reasoning text.
+ * Parse LLM output that should be a JSON object. Strips optional
+ * markdown code fences (```json ... ``` or ``` ... ```) first, then
+ * tries a direct parse, then extracts the first {...} block — some
+ * models wrap the JSON in fences, prose, or reasoning text.
  */
-function parseScenesJson(text) {
+export function parseScenesJson(text) {
+  const cleaned = String(text || "")
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/, "")
+    .trim();
   try {
-    return JSON.parse(text);
+    return JSON.parse(cleaned);
   } catch {
-    const start = text.indexOf("{");
-    const end = text.lastIndexOf("}");
+    const start = cleaned.indexOf("{");
+    const end = cleaned.lastIndexOf("}");
     if (start === -1 || end <= start) throw new Error("No JSON object in model output.");
-    return JSON.parse(text.slice(start, end + 1));
+    return JSON.parse(cleaned.slice(start, end + 1));
   }
 }
 
 async function callOpenRouter({ apiKey, model, source, targetDuration, maxClip, language }) {
+  const key = (apiKey || "").trim();
+  const modelId = (model || "").trim();
   const sceneCount = Math.max(3, Math.min(10, Math.round(targetDuration / 7.5)));
   const userPrompt = [
     `Target duration: ${targetDuration}s. Max clip length: ${maxClip}s.`,
@@ -844,12 +877,12 @@ async function callOpenRouter({ apiKey, model, source, targetDuration, maxClip, 
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
+      Authorization: `Bearer ${key}`,
       "HTTP-Referer": "https://shortflow-studio.vercel.app/",
       "X-Title": "ShortFlow Studio",
     },
     body: JSON.stringify({
-      model,
+      model: modelId,
       messages: [
         { role: "system", content: RETENTION_SYSTEM_PROMPT },
         { role: "user", content: userPrompt },
@@ -860,12 +893,116 @@ async function callOpenRouter({ apiKey, model, source, targetDuration, maxClip, 
     }),
   });
   if (!res.ok) {
-    throw new Error(`OpenRouter API error: ${res.status} ${res.statusText}`);
+    throw new Error(await extractApiError(res, "OpenRouter"));
   }
   const data = await res.json();
   const text = data?.choices?.[0]?.message?.content || "";
   const parsed = parseScenesJson(text);
   return parsed?.scenes || parsed;
+}
+
+/**
+ * Send a minimal test request to the selected provider to verify the
+ * key + model combination. Never throws — always resolves to
+ * { ok: boolean, message: string } with the exact success or error
+ * detail. Uses the same endpoint/headers/auth shape as the call*
+ * functions, with a tiny prompt and minimal output tokens. Success
+ * means the provider accepted the request (HTTP 200); the reply body
+ * is not parsed, so reasoning models that spend the token budget
+ * thinking still count as connected.
+ */
+export async function testEngineConnection(config) {
+  const targets = {
+    gemini: {
+      label: "Gemini",
+      key: config?.geminiKey,
+      model: config?.geminiModel,
+      fallbackModel: "gemini-3.5-flash",
+    },
+    openai: {
+      label: "OpenAI",
+      key: config?.openaiKey,
+      model: config?.openaiModel,
+      fallbackModel: "gpt-4o-mini",
+    },
+    openrouter: {
+      label: "OpenRouter",
+      key: config?.openrouterKey,
+      model: config?.openrouterModel,
+      fallbackModel: "google/gemma-4-26b-a4b-it:free",
+    },
+  };
+  const target = targets[config?.provider];
+  if (!target) return { ok: false, message: "No AI provider selected." };
+  const apiKey = (target.key || "").trim();
+  const model = (target.model || "").trim() || target.fallbackModel;
+  if (!apiKey) return { ok: false, message: `${target.label} API key is not set.` };
+
+  try {
+    let res;
+    if (config.provider === "gemini") {
+      res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [
+              { parts: [{ text: 'Reply with the JSON object {"ok": true} only.' }] },
+            ],
+            generationConfig: {
+              responseMimeType: "application/json",
+              maxOutputTokens: 16,
+            },
+          }),
+        },
+      );
+    } else {
+      const isOpenRouter = config.provider === "openrouter";
+      res = await fetch(
+        isOpenRouter
+          ? "https://openrouter.ai/api/v1/chat/completions"
+          : "https://api.openai.com/v1/chat/completions",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${apiKey}`,
+            ...(isOpenRouter
+              ? {
+                  "HTTP-Referer": "https://shortflow-studio.vercel.app/",
+                  "X-Title": "ShortFlow Studio",
+                }
+              : {}),
+          },
+          body: JSON.stringify({
+            model,
+            messages: [
+              {
+                role: "user",
+                content: 'Reply with the JSON object {"ok": true} only.',
+              },
+            ],
+            // No response_format here: some models reject JSON mode,
+            // and that must not read as a bad key in a connection test.
+            max_tokens: 16,
+          }),
+        },
+      );
+    }
+    if (!res.ok) {
+      return { ok: false, message: await extractApiError(res, target.label) };
+    }
+    return {
+      ok: true,
+      message: `${target.label} connected — ${model} responded successfully.`,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      message: `Could not reach ${target.label}: ${err?.message || "network error"}`,
+    };
+  }
 }
 
 /**
@@ -891,30 +1028,30 @@ export async function generateBlueprint({
   try {
     let raw;
     if (engineConfig.provider === "gemini") {
-      if (!engineConfig.geminiKey) throw new Error("Gemini API key is not set.");
+      if (!(engineConfig.geminiKey || "").trim()) throw new Error("Gemini API key is not set.");
       raw = await callGemini({
         apiKey: engineConfig.geminiKey,
-        model: engineConfig.geminiModel || "gemini-3.5-flash",
+        model: (engineConfig.geminiModel || "").trim() || "gemini-3.5-flash",
         source,
         targetDuration,
         maxClip,
         language,
       });
     } else if (engineConfig.provider === "openai") {
-      if (!engineConfig.openaiKey) throw new Error("OpenAI API key is not set.");
+      if (!(engineConfig.openaiKey || "").trim()) throw new Error("OpenAI API key is not set.");
       raw = await callOpenAI({
         apiKey: engineConfig.openaiKey,
-        model: engineConfig.openaiModel || "gpt-4o-mini",
+        model: (engineConfig.openaiModel || "").trim() || "gpt-4o-mini",
         source,
         targetDuration,
         maxClip,
         language,
       });
     } else if (engineConfig.provider === "openrouter") {
-      if (!engineConfig.openrouterKey) throw new Error("OpenRouter API key is not set.");
+      if (!(engineConfig.openrouterKey || "").trim()) throw new Error("OpenRouter API key is not set.");
       raw = await callOpenRouter({
         apiKey: engineConfig.openrouterKey,
-        model: engineConfig.openrouterModel || "google/gemma-4-26b-a4b-it:free",
+        model: (engineConfig.openrouterModel || "").trim() || "google/gemma-4-26b-a4b-it:free",
         source,
         targetDuration,
         maxClip,
