@@ -676,42 +676,42 @@ export default function App() {
             </button>
           </div>
           <div className="mt-10 grid grid-cols-1 gap-4 sm:mt-14 md:grid-cols-3">
-            <article className="rounded-3xl bg-white p-5 text-ink shadow-2xl shadow-blue-950/30 md:-rotate-2">
+            <article className="rounded-3xl bg-white p-5 text-[#0f1e38] shadow-2xl shadow-blue-950/30 md:-rotate-2">
               <h2 className="font-display flex items-center gap-2.5 text-[17px] font-extrabold">
                 <span className="h-7 w-7 rounded-lg bg-amber" aria-hidden="true" />
                 {uiLang === "id" ? "Materi Sumber" : "Source Material"}
               </h2>
-              <p className="mt-4 rounded-xl bg-card-2 px-3 py-2.5 text-[13px] text-muted">
+              <p className="mt-4 rounded-xl bg-[#f1f6fd] px-3 py-2.5 text-[13px] text-[#475569]">
                 {uiLang === "id" ? "Topik contoh: cara kerja AI agent" : "Example topic: how AI agents work"}
               </p>
-              <ul className="mt-3 space-y-1.5 text-[13px] text-muted">
+              <ul className="mt-3 space-y-1.5 text-[13px] text-[#475569]">
                 <li>● {uiLang === "id" ? `Durasi ${targetDuration} detik` : `${targetDuration}s duration`}</li>
                 <li>● Preset: {preset}</li>
               </ul>
             </article>
-            <article className="rounded-3xl bg-white p-5 text-ink shadow-2xl shadow-blue-950/30 md:-translate-y-3 md:rotate-1">
+            <article className="rounded-3xl bg-white p-5 text-[#0f1e38] shadow-2xl shadow-blue-950/30 md:-translate-y-3 md:rotate-1">
               <h2 className="font-display flex items-center gap-2.5 text-[17px] font-extrabold">
                 <span className="h-7 w-7 rounded-lg bg-emerald" aria-hidden="true" />
                 {uiLang === "id" ? "Skor Retensi" : "Retention Score"}
                 {scenes.length > 0 ? ` · ${telemetry.hook.strength}` : ""}
               </h2>
-              <p className="mt-4 rounded-xl bg-card-2 px-3 py-2.5 text-[13px] text-muted">
+              <p className="mt-4 rounded-xl bg-[#f1f6fd] px-3 py-2.5 text-[13px] text-[#475569]">
                 {uiLang === "id" ? "Hook kuat di 3 detik pertama" : "Strong hook in the first 3 seconds"}
               </p>
-              <ul className="mt-3 space-y-1.5 text-[13px] text-muted">
+              <ul className="mt-3 space-y-1.5 text-[13px] text-[#475569]">
                 <li>● {uiLang === "id" ? "Insight jelas, satu fokus" : "Clear insight, one focus"}</li>
                 <li>● {uiLang === "id" ? "CTA ajakan komentar" : "Comment-driving CTA"}</li>
               </ul>
             </article>
-            <article className="rounded-3xl bg-white p-5 text-ink shadow-2xl shadow-blue-950/30 md:rotate-2">
+            <article className="rounded-3xl bg-white p-5 text-[#0f1e38] shadow-2xl shadow-blue-950/30 md:rotate-2">
               <h2 className="font-display flex items-center gap-2.5 text-[17px] font-extrabold">
                 <span className="h-7 w-7 rounded-lg bg-brand" aria-hidden="true" />
                 Scene Blueprint
               </h2>
-              <p className="mt-4 rounded-xl bg-card-2 px-3 py-2.5 text-[13px] text-muted">
+              <p className="mt-4 rounded-xl bg-[#f1f6fd] px-3 py-2.5 text-[13px] text-[#475569]">
                 HOOK — {uiLang === "id" ? "masalah dibuka" : "open the problem"}
               </p>
-              <ul className="mt-3 space-y-1.5 text-[13px] text-muted">
+              <ul className="mt-3 space-y-1.5 text-[13px] text-[#475569]">
                 <li>● CONTEXT — {uiLang === "id" ? "kenapa penting" : "why it matters"}</li>
                 <li>● INSIGHT — {uiLang === "id" ? "inti materi" : "core point"}</li>
                 <li>● CTA — {uiLang === "id" ? "ajakan komentar" : "comment prompt"}</li>

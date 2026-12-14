@@ -4,7 +4,7 @@ export default function TopBar({ onOpenHistory, onOpenApi, engineLabel, historyC
   return (
     <header className="flex h-14 shrink-0 items-center justify-between border-b border-line bg-canvas px-4 sm:px-5">
       <div className="flex items-center gap-2.5">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber text-[#0b1b33]">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber text-canvas">
           <Zap className="h-4.5 w-4.5" strokeWidth={2.5} />
         </span>
         <div className="leading-none">
@@ -36,7 +36,7 @@ export default function TopBar({ onOpenHistory, onOpenApi, engineLabel, historyC
               aria-pressed={uiLang === lang}
               className={`flex h-7 w-9 items-center justify-center rounded-md text-[12px] font-bold uppercase transition-colors ${
                 uiLang === lang
-                  ? "bg-amber text-[#0b1b33]"
+                  ? "bg-amber text-canvas"
                   : "text-muted hover:text-ink"
               }`}
             >
@@ -65,7 +65,7 @@ export default function TopBar({ onOpenHistory, onOpenApi, engineLabel, historyC
           <History className="h-4 w-4" />
           <span className="hidden sm:inline">{t("history")}</span>
           {historyCount > 0 && (
-            <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber px-1 text-[10px] font-bold text-[#0b1b33]">
+            <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber px-1 text-[10px] font-bold text-canvas">
               {historyCount}
             </span>
           )}

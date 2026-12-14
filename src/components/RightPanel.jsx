@@ -36,18 +36,18 @@ import {
 
 const TIMELINE_SEGMENT_STYLES = {
   HOOK: "border-amber/50 bg-amber/20 text-amber hover:bg-amber/30",
-  CONTEXT: "border-sky-400/50 bg-sky-400/15 text-sky-700 hover:bg-sky-400/25",
+  CONTEXT: "border-sky-400/50 bg-sky-400/15 text-sky-300 hover:bg-sky-400/25",
   INSIGHT: "border-emerald/50 bg-emerald/15 text-emerald hover:bg-emerald/25",
-  TWIST: "border-violet-400/50 bg-violet-400/15 text-violet-700 hover:bg-violet-400/25",
-  CTA: "border-rose-400/50 bg-rose-400/15 text-rose-600 hover:bg-rose-400/25",
+  TWIST: "border-violet-400/50 bg-violet-400/15 text-violet-300 hover:bg-violet-400/25",
+  CTA: "border-rose-400/50 bg-rose-400/15 text-rose-300 hover:bg-rose-400/25",
 };
 
 const ROLE_BADGE_STYLES = {
   HOOK: "border-amber/40 bg-amber/10 text-amber",
-  CONTEXT: "border-sky-400/40 bg-sky-400/10 text-sky-700",
+  CONTEXT: "border-sky-400/40 bg-sky-400/10 text-sky-300",
   INSIGHT: "border-emerald/40 bg-emerald/10 text-emerald",
-  TWIST: "border-violet-400/40 bg-violet-400/10 text-violet-700",
-  CTA: "border-rose-400/40 bg-rose-400/10 text-rose-600",
+  TWIST: "border-violet-400/40 bg-violet-400/10 text-violet-300",
+  CTA: "border-rose-400/40 bg-rose-400/10 text-rose-300",
 };
 
 const TABS = [
@@ -302,7 +302,7 @@ export default function RightPanel({
           />
         </div>
         {scenes.length > 0 && !fit.fitsClips && (
-          <div className="mt-2 flex items-start gap-2 rounded-lg border border-violet-400/50 bg-violet-400/10 px-3 py-2.5 text-[12.5px] leading-relaxed text-violet-700">
+          <div className="mt-2 flex items-start gap-2 rounded-lg border border-violet-400/50 bg-violet-400/10 px-3 py-2.5 text-[12.5px] leading-relaxed text-violet-300">
             <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
               {t("scriptDoesNotFit", {
@@ -329,7 +329,7 @@ export default function RightPanel({
             onClick={() => setActiveTab(id)}
             className={`flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md px-1 text-[12px] font-semibold transition-colors sm:text-[12.5px] ${
               activeTab === id
-                ? "bg-amber text-[#0b1b33]"
+                ? "bg-amber text-canvas"
                 : "text-muted hover:text-ink"
             }`}
           >
@@ -353,7 +353,7 @@ export default function RightPanel({
               type="button"
               onClick={onTrySample}
               disabled={generating}
-              className="mt-4 inline-flex h-9 items-center gap-2 rounded-lg bg-amber px-4 text-[13px] font-bold text-[#0b1b33] transition-colors hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-4 inline-flex h-9 items-center gap-2 rounded-lg bg-amber px-4 text-[13px] font-bold text-canvas transition-colors hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Wand2 className="h-4 w-4" />
               {t("trySampleBlueprint")}
@@ -533,7 +533,7 @@ export default function RightPanel({
                 <button
                   type="button"
                   onClick={onStopAudio}
-                  className="inline-flex h-9 items-center gap-2 rounded-lg bg-rose-400/15 px-3.5 text-[13px] font-semibold text-rose-600 transition-colors hover:bg-rose-400/25"
+                  className="inline-flex h-9 items-center gap-2 rounded-lg bg-rose-400/15 px-3.5 text-[13px] font-semibold text-rose-300 transition-colors hover:bg-rose-400/25"
                 >
                   <Square className="h-4 w-4" />
                   {t("stopPreview")}
@@ -542,7 +542,7 @@ export default function RightPanel({
                 <button
                   type="button"
                   onClick={onPreviewAudio}
-                  className="inline-flex h-9 items-center gap-2 rounded-lg bg-emerald px-3.5 text-[13px] font-semibold text-[#0b1b33] transition-colors hover:brightness-110"
+                  className="inline-flex h-9 items-center gap-2 rounded-lg bg-emerald px-3.5 text-[13px] font-semibold text-canvas transition-colors hover:brightness-110"
                 >
                   <Play className="h-4 w-4" />
                   {t("previewFullAudio")}
@@ -596,7 +596,7 @@ export default function RightPanel({
                         onClick={() => setAiTool(tool)}
                         className={`h-8 rounded-md px-3 text-[13px] font-semibold transition-colors ${
                           aiTool === tool
-                            ? "bg-amber text-[#0b1b33]"
+                            ? "bg-amber text-canvas"
                             : "text-muted hover:text-ink"
                         }`}
                       >
