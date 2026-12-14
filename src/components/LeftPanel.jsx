@@ -191,7 +191,7 @@ export default function LeftPanel({
                 onClick={() => setTargetDuration(d)}
                 className={`h-8 flex-1 rounded-md text-[13px] font-semibold transition-colors ${
                   targetDuration === d
-                    ? "bg-amber text-canvas"
+                    ? "bg-amber text-[#02113f]"
                     : "text-muted hover:text-ink"
                 }`}
               >
@@ -213,7 +213,7 @@ export default function LeftPanel({
                 onClick={() => setMaxClip(c)}
                 className={`h-8 flex-1 rounded-md text-[13px] font-semibold transition-colors ${
                   maxClip === c
-                    ? "bg-amber text-canvas"
+                    ? "bg-amber text-[#02113f]"
                     : "text-muted hover:text-ink"
                 }`}
               >
@@ -294,7 +294,7 @@ export default function LeftPanel({
                 onClick={() => setLanguage(lang)}
                 className={`h-8 flex-1 rounded-md text-[13px] font-semibold transition-colors ${
                   language === lang
-                    ? "bg-amber text-canvas"
+                    ? "bg-amber text-[#02113f]"
                     : "text-muted hover:text-ink"
                 }`}
               >
@@ -315,7 +315,7 @@ export default function LeftPanel({
         type="button"
         onClick={onGenerate}
         disabled={generating}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber text-[15px] font-bold text-canvas shadow-[0_8px_24px_-8px_rgba(245,158,11,0.6)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber text-[15px] font-bold text-[#02113f] shadow-[0_8px_24px_-8px_rgba(245,158,11,0.6)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {generating ? (
           <>

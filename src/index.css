@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #090a0f;
-  --color-card: #12151e;
-  --color-card-2: #171b28;
-  --color-line: #1f2433;
+  --color-canvas: rgba(3, 16, 42, 0.62);
+  --color-card: rgba(7, 24, 56, 0.72);
+  --color-card-2: rgba(13, 38, 82, 0.78);
+  --color-line: rgba(110, 176, 255, 0.24);
   --color-ink: #f8fafc;
   --color-muted: #94a3b8;
   --color-faint: #64748b;
@@ -22,7 +22,7 @@ body,
 }
 
 body {
-  background: var(--color-canvas);
+  background: #020d24;
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -78,6 +78,20 @@ body {
 }
 
 .font-display { font-family: var(--font-display); }
-.hero-gradient {
-  background: linear-gradient(180deg, #020b33 0%, #003a9e 38%, #0064e0 68%, #00b7f1 100%);
+/* One continuous blue gradient for the whole page: bright blue hero peak
+   easing into deep navy workspace, no hard color cut between sections. */
+.page-gradient {
+  background:
+    radial-gradient(1100px 520px at 85% 240px, rgba(0, 183, 241, 0.35), rgba(0, 183, 241, 0) 70%),
+    linear-gradient(
+      180deg,
+      #020b33 0px,
+      #003a9e 340px,
+      #0064e0 640px,
+      #00a8e8 860px,
+      #0a4d99 1120px,
+      #062a5c 1480px,
+      #031737 2100px,
+      #020d24 100%
+    );
 }

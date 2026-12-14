@@ -621,7 +621,7 @@ export default function App() {
   }, [showToast, t]);
 
   return (
-    <div className="flex min-h-full flex-col bg-canvas text-ink">
+    <div className="page-gradient flex min-h-full flex-col text-ink">
       <TopBar
         onOpenHistory={() => setHistoryOpen(true)}
         onOpenApi={() => setApiOpen(true)}
@@ -632,7 +632,7 @@ export default function App() {
         t={t}
       />
 
-      <section className="hero-gradient text-white">
+      <section className="text-white">
         <div className="mx-auto w-full max-w-[1440px] px-4 pb-10 pt-6 sm:px-8 sm:pb-14 sm:pt-8">
           <div className="flex items-center justify-between gap-3">
             <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-white/15 px-3 py-1.5 text-[11.5px] font-medium backdrop-blur sm:px-3.5 sm:text-[12.5px]">

@@ -329,7 +329,7 @@ export default function RightPanel({
             onClick={() => setActiveTab(id)}
             className={`flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md px-1 text-[12px] font-semibold transition-colors sm:text-[12.5px] ${
               activeTab === id
-                ? "bg-amber text-canvas"
+                ? "bg-amber text-[#02113f]"
                 : "text-muted hover:text-ink"
             }`}
           >
@@ -353,7 +353,7 @@ export default function RightPanel({
               type="button"
               onClick={onTrySample}
               disabled={generating}
-              className="mt-4 inline-flex h-9 items-center gap-2 rounded-lg bg-amber px-4 text-[13px] font-bold text-canvas transition-colors hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-4 inline-flex h-9 items-center gap-2 rounded-lg bg-amber px-4 text-[13px] font-bold text-[#02113f] transition-colors hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Wand2 className="h-4 w-4" />
               {t("trySampleBlueprint")}
@@ -542,7 +542,7 @@ export default function RightPanel({
                 <button
                   type="button"
                   onClick={onPreviewAudio}
-                  className="inline-flex h-9 items-center gap-2 rounded-lg bg-emerald px-3.5 text-[13px] font-semibold text-canvas transition-colors hover:brightness-110"
+                  className="inline-flex h-9 items-center gap-2 rounded-lg bg-emerald px-3.5 text-[13px] font-semibold text-[#02113f] transition-colors hover:brightness-110"
                 >
                   <Play className="h-4 w-4" />
                   {t("previewFullAudio")}
@@ -596,7 +596,7 @@ export default function RightPanel({
                         onClick={() => setAiTool(tool)}
                         className={`h-8 rounded-md px-3 text-[13px] font-semibold transition-colors ${
                           aiTool === tool
-                            ? "bg-amber text-canvas"
+                            ? "bg-amber text-[#02113f]"
                             : "text-muted hover:text-ink"
                         }`}
                       >

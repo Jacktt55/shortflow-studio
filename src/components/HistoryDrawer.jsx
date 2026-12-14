@@ -22,7 +22,7 @@ export default function HistoryDrawer({ open, history, onClose, onLoad, onDelete
         onClick={onClose}
         className="absolute inset-0 cursor-default bg-black/60 backdrop-blur-[2px]"
       />
-      <aside className="animate-slide-in absolute right-0 top-0 flex h-full w-full max-w-md flex-col border-l border-line bg-card shadow-2xl">
+      <aside className="animate-slide-in absolute right-0 top-0 flex h-full w-full max-w-md flex-col border-l border-line bg-card shadow-2xl backdrop-blur-xl">
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4">
           <span className="flex items-center gap-2 text-[14px] font-bold text-ink">
             <FolderOpen className="h-4 w-4 text-amber" />

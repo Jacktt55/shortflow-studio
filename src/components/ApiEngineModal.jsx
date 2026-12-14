@@ -90,7 +90,7 @@ export default function ApiEngineModal({ open, config, onClose, onSave, t }) {
         onClick={onClose}
         className="absolute inset-0 cursor-default bg-black/60 backdrop-blur-[2px]"
       />
-      <div className="animate-fade-up relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-line bg-card p-5 shadow-2xl">
+      <div className="animate-fade-up relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-line bg-card p-5 shadow-2xl backdrop-blur-xl">
         <div className="mb-4 flex items-center justify-between">
           <span className="flex items-center gap-2 text-[15px] font-bold text-ink">
             <KeyRound className="h-4.5 w-4.5 text-amber" />
@@ -298,7 +298,7 @@ export default function ApiEngineModal({ open, config, onClose, onSave, t }) {
           <button
             type="button"
             onClick={handleSave}
-            className="h-10 flex-1 rounded-lg bg-amber text-[14px] font-bold text-canvas transition-colors hover:brightness-110"
+            className="h-10 flex-1 rounded-lg bg-amber text-[14px] font-bold text-[#02113f] transition-colors hover:brightness-110"
           >
             {t("saveEngine")}
           </button>
