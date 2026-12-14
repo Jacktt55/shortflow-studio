@@ -49,6 +49,7 @@ export const TRANSLATIONS = {
       "The Built-in engine keeps your source material's language. The Indonesian/English choice applies when an AI provider (Gemini, OpenAI, or OpenRouter) generates the script.",
     generate: "Generate Retention Blueprint",
     generating: "Generating blueprint...",
+    generateHintEmpty: "Add source material first, or try the sample blueprint in the right panel.",
 
     // RightPanel
     pacingTelemetry: "Pacing Telemetry",
@@ -78,7 +79,7 @@ export const TRANSLATIONS = {
     visualsTab: "Visuals & Shot List",
     exportTab: "Export Hub",
     blueprintShort: "Blueprint",
-    previewShort: "Preview",
+    previewShort: "Pratinjau",
     visualsShort: "Visuals",
     exportShort: "Export",
     emptyTabHint:
@@ -233,7 +234,7 @@ export const TRANSLATIONS = {
 
   id: {
     // TopBar
-    retentionEngine: "Retention Engine",
+    retentionEngine: "Mesin Retensi",
     apiEngineSettingsTitle: "Pengaturan API & Engine",
     apiEngine: "API & Engine",
     savedProjectsTitle: "Proyek tersimpan",
@@ -256,10 +257,10 @@ export const TRANSLATIONS = {
     targetDuration: "Durasi Target",
     maxClipLength: "Durasi Maks. Klip",
     maxClipNote:
-      "Sesuai batas klip generator video AI dan pacing Shorts yang cepat.",
+      "Sesuai batas klip generator video AI dan tempo Shorts yang cepat.",
     visualPreset: "Preset Visual",
     presetNote:
-      "Menerapkan default pintar ke Style Anchor di atas — masih bisa diubah setelahnya.",
+      "Menerapkan default pintar ke Anchor Gaya di atas — masih bisa diubah setelahnya.",
     language: "Bahasa",
     langIndonesian: "Indonesia",
     langEnglish: "Inggris",
@@ -267,9 +268,10 @@ export const TRANSLATIONS = {
       "Engine bawaan mempertahankan bahasa materi sumbermu. Pilihan Indonesia/Inggris berlaku saat provider AI (Gemini, OpenAI, atau OpenRouter) yang membuat naskahnya.",
     generate: "Buat Blueprint Retensi",
     generating: "Membuat blueprint...",
+    generateHintEmpty: "Isi materi sumber dulu, atau coba blueprint contoh di panel kanan.",
 
     // RightPanel
-    pacingTelemetry: "Telemetri Pacing",
+    pacingTelemetry: "Telemetri Tempo",
     hookLabel: "Hook",
     hookStrong: "Kuat",
     hookWeak: "Lemah",
@@ -292,11 +294,11 @@ export const TRANSLATIONS = {
     exportSrt: "Export .SRT",
     exportCsv: "Export .CSV",
     blueprintTab: "Blueprint",
-    previewTab: "Preview 9:16",
-    visualsTab: "Visual & Shot List",
-    exportTab: "Export Hub",
+    previewTab: "Pratinjau 9:16",
+    visualsTab: "Visual & Daftar Shot",
+    exportTab: "Pusat Ekspor",
     blueprintShort: "Blueprint",
-    previewShort: "Preview",
+    previewShort: "Pratinjau",
     visualsShort: "Visual",
     exportShort: "Ekspor",
     emptyTabHint:
@@ -318,9 +320,9 @@ export const TRANSLATIONS = {
     shortSrtDesc: "Cue 2–3 kata, caption gaya Shorts",
     csvTitle: "CSV",
     csvDesc: "Tabel scene untuk spreadsheet",
-    mdTitle: "Production Sheet (.MD)",
-    mdDesc: "Shot list & timing dalam Markdown",
-    timelineBar: "Bar Timeline Visual Beat",
+    mdTitle: "Lembar Produksi (.MD)",
+    mdDesc: "Daftar shot & timing dalam Markdown",
+    timelineBar: "Bar Timeline Beat Visual",
     timelineBarHint: "total {total} · klik beat untuk lompat",
     sceneTitle: "Scene {i} · {role} ({start} – {end})",
     noBlueprint: "Belum ada blueprint",
@@ -356,7 +358,7 @@ export const TRANSLATIONS = {
     hideVisualPrompt: "Sembunyikan prompt visual",
     retentionWarning: "Beat panjang {d} dtk — pertimbangkan dipecah",
     camera: "Kamera: {dir}",
-    styleAnchorLocked: "Style anchor terkunci",
+    styleAnchorLocked: "Anchor gaya terkunci",
 
     // HistoryDrawer
     closeHistory: "Tutup riwayat",
@@ -426,7 +428,7 @@ export const TRANSLATIONS = {
       "Menggunakan {label} — kembali ke engine bawaan jika panggilan API gagal.",
     untitledBlueprint: "Blueprint tanpa judul",
     footer:
-      "ShortFlow Studio · Workspace script-ke-scene berbasis retention · pacing 135 WPM · semua data tetap di browser kamu",
+      "ShortFlow Studio · Workspace naskah-ke-scene berbasis retensi · tempo 135 WPM · semua data tetap di browser kamu",
     llmFailed:
       "Pembuatan LLM gagal ({error}). Kembali ke engine heuristik bawaan — blueprint kamu tetap lengkap.",
     nothingToGenerate: "Tidak ada yang dibuat — tempel materi sumber dulu.",

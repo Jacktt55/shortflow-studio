@@ -78,7 +78,7 @@ function Stat({ icon: Icon, label, value, sub, accent }) {
 
 function TabEmpty({ t }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-card px-6 py-14 text-center">
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-card px-6 py-8 text-center">
       <Film className="mb-3 h-8 w-8 text-faint" />
       <p className="max-w-sm text-[13px] leading-relaxed text-muted">
         {t("emptyTabHint")}
@@ -150,7 +150,7 @@ function VisualPromptCard({ scene, index, styleAnchor, aiTool, onCopy, t }) {
       <p className="text-[13px] leading-relaxed text-muted">{prompt}</p>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
         <span className="rounded-full border border-line bg-card px-2 py-0.5 text-[10.5px] font-medium text-faint">
-          9:16 vertical framing
+          9:16
         </span>
         <span className="rounded-full border border-line bg-card px-2 py-0.5 text-[10.5px] font-medium text-faint">
           {t("camera", { dir: scene.cameraDirection })}
@@ -200,7 +200,7 @@ export default function RightPanel({
   // Compact view: collapse every card's Visual & Motion Prompt block so
   // voiceovers can be scanned without excessive scrolling. Each card can
   // still be expanded individually.
-  const [compact, setCompact] = useState(false);
+  const [compact, setCompact] = useState(true); // compact by default: page stays scannable, toggle expands prompts
   const [aiTool, setAiTool] = useState("Universal");
   const [safeZone, setSafeZone] = useState(false);
   const [copiedAll, setCopiedAll] = useState(false);
@@ -241,7 +241,7 @@ export default function RightPanel({
   const ActiveTabIcon = activeTabMeta.icon;
 
   return (
-    <section id="tab-content" className="flex scroll-mt-20 flex-col gap-4 lg:scroll-mt-6">
+    <section id="tab-content" className="flex scroll-mt-20 flex-col gap-3 lg:scroll-mt-6">
       {/* Visible tab heading so a tab switch is obvious even when the
           content area is already in view. */}
       <div key={activeTab} className="animate-fade-up flex items-center gap-2.5">
@@ -357,7 +357,7 @@ export default function RightPanel({
       {/* Tab 1 — Blueprint */}
       {activeTab === "blueprint" && (
         scenes.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-card px-6 py-16 text-center">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-card px-6 py-9 text-center">
             <Film className="mb-3 h-8 w-8 text-faint" />
             <p className="text-[14px] font-semibold text-ink">{t("noBlueprint")}</p>
             <p className="mt-1 max-w-sm text-[13px] leading-relaxed text-muted">

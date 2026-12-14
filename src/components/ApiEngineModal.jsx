@@ -110,7 +110,7 @@ export default function ApiEngineModal({ open, config, onClose, onSave, t }) {
             type="button"
             onClick={onClose}
             className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-muted transition-colors hover:text-ink"
-            title="Close"
+            title={t("close")}
           >
             <X className="h-4 w-4" />
           </button>
@@ -315,7 +315,8 @@ export default function ApiEngineModal({ open, config, onClose, onSave, t }) {
           <button
             type="button"
             onClick={handleClearKeys}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-line px-3 py-2.5 text-[13px] font-semibold text-muted transition-colors hover:text-rose-300 sm:w-auto"
+            disabled={![local.geminiKey, local.openaiKey, local.openrouterKey].some((k) => (k || "").trim())}
+            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-line px-3 py-2.5 text-[13px] font-semibold text-muted transition-colors hover:text-rose-300 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-muted sm:w-auto"
             title={t("clearKeysTitle")}
           >
             <Trash2 className="h-4 w-4" />

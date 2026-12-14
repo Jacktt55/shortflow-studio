@@ -64,6 +64,33 @@ Real neuroscience is less dramatic but more interesting. Your brain uses about t
 };
 
 export const TEMPLATE_NAMES = Object.keys(SAMPLE_TEMPLATES);
+export const SAMPLE_BRIEF_ID = `Otakmu tidak berjalan dengan tekad — ia berjalan dalam siklus 90 menit. Ilmuwan menyebutnya ritme ultradian: sekitar 90 menit fokus tinggi, lalu sekitar 20 menit ketika perhatian turun secara alami. Lawan penurunan itu dan hasilmu anjlok; ikuti ritmenya dan delapan jam yang sama menghasilkan jauh lebih banyak.
+
+Metodenya sederhana. Pilih satu tugas, pasang timer 90 menit, dan bekerja tanpa berpindah. Saat timer selesai, ambil istirahat sungguhan 15 sampai 20 menit — berjalan, meregangkan badan, alihkan pandangan dari layar. Studi pada penampil elite, dari musisi sampai atlet, menunjukkan pola yang sama: blok fokus intens, lalu pemulihan sungguhan.
+
+Bandingkan dengan hari 8 jam tradisional yang terpotong rapat, pesan, dan multitasking. Riset menunjukkan kebanyakan orang hanya mendapat sekitar tiga jam kerja mendalam darinya. Tiga siklus 90 menit memberi empat setengah jam fokus nyata — dalam waktu lebih singkat, dengan lelah lebih sedikit. Pertanyaannya bukan berapa lama kamu duduk di meja. Pertanyaannya bagaimana kamu memakai 90 menit yang menentukan.`;
+
+export const SAMPLE_TEMPLATES_ID = {
+  Produktivitas: SAMPLE_BRIEF_ID,
+  "Teknologi & AI": `Agen coding AI baru saja melewati batas yang ditunggu para developer. Minggu ini, generasi agen terbaru merilis fitur yang membuat mereka bisa merencanakan, menulis, menguji, dan memperbaiki perubahan kode secara utuh sendiri — bukan satu baris demi satu baris, tapi pull request penuh, dari awal sampai akhir. Benchmark awal menunjukkan agen terbaik kini menyelesaikan sekitar satu dari tiga isu software nyata tanpa bantuan manusia. Naik dari satu dari dua puluh hanya dua tahun lalu.
+
+Perubahannya sudah terlihat di tim engineering. Tugas junior yang dulu memakan sehari — menulis tes, memperbarui dependensi, memperbaiki bug kecil — kini hanya butuh hitungan menit untuk ditinjau. Engineer senior mengatakan pekerjaan mereka bergeser dari menulis kode menjadi mengarahkan agen: menjelaskan tujuan dengan jelas, lalu memeriksa hasilnya.
+
+Tapi benchmark yang sama membawa peringatan. Agen masih gagal diam-diam pada masalah rumit, mengarang perbaikan yang terlihat meyakinkan tapi rusak belakangan. Tim yang mendapat nilai terbesar memperlakukan agen seperti junior yang bersemangat: berguna, cepat, dan tidak pernah dibiarkan tanpa pengawasan. Pertanyaannya bukan apakah agen akan menulis kodemu. Pertanyaannya apakah kamu yang meninjaunya — atau yang membersihkan kekacauannya.`,
+  "Kripto / Keuangan": `ETF Bitcoin baru saja mencetak pekan terbesarnya dalam beberapa bulan — dan waktunya mengejutkan semua orang. Setelah berminggu-minggu arus keluar besar, ETF Bitcoin spot AS menarik lebih dari dua miliar dolar dalam lima hari perdagangan, rentetan arus masuk terkuat sejak dana ini diluncurkan. Bitcoin menjawab dengan naik kembali ke atas lima puluh ribu dolar untuk pertama kalinya dalam berminggu-minggu.
+
+Analis menunjuk dua pendorong. Pertama, keputusan suku bunga terbaru Federal Reserve menghapus skenario terburuk yang ditakuti trader, dan selera risiko kembali dengan cepat. Kedua, pemegang jangka panjang berhenti menjual. Data on-chain menunjukkan koin yang disimpan lebih dari setahun nyaris tidak bergerak selama penurunan — penjualan datang hampir seluruhnya dari trader yang membeli di dekat puncak.
+
+Gambaran tidak semuanya hijau. Volume perdagangan masih tipis, artinya pergerakan tajam ke dua arah tetap mungkin, dan ETF yang sama yang membeli pekan ini menjual agresif bulan lalu. Tapi pembalikan arus ini penting: pembeli terbesar di pasar adalah dana pensiun dan penasihat, bukan spekulan, dan mereka membeli perlahan mengikuti jadwal, bukan mengikuti headline. Pertanyaannya sekarang apakah ini awal tren nyata — atau sekadar pantulan dalam musim dingin yang lebih panjang.`,
+  "Membongkar Mitos": `Kamu hanya memakai sepuluh persen otakmu. Kamu mendengarnya di film, di buku self-help, mungkin dari guru. Ini salah satu fakta paling sering diulang dalam budaya pop — dan sepenuhnya salah. Pemindaian otak menunjukkan kebenarannya: bahkan saat kamu tidur, hampir setiap bagian otakmu menyala pada suatu titik. Tidak ada sembilan puluh persen gelap yang menganggur menunggu dibuka.
+
+Lalu dari mana mitos ini berasal? Kebanyakan sejarawan menelusurinya ke salah kutip psikolog William James, yang pernah menulis bahwa kita hanya memakai sebagian kecil sumber daya mental kita — maksudnya potensi, bukan jaringan otak. Pengiklan dan film mengambil versi harfiahnya karena itu laku: buka sembilan puluh persen tersembunyi dan jadi jenius dalam semalam.
+
+Neurosains nyata tidak sedramatis itu tapi lebih menarik. Otakmu memakai sekitar dua puluh persen energi tubuh meski hanya dua persen dari beratnya. Kerusakan pada hampir semua area menimbulkan masalah nyata — bukti setiap wilayah melakukan sesuatu. Kamu sudah memakai seluruh otakmu. Pertanyaan sebenarnya adalah bagaimana kamu memakainya: latihan terfokus, tidur, dan pengulangan mengalahkan jalan pintas mitis apa pun.`,
+};
+
+export const TEMPLATE_NAMES_ID = Object.keys(SAMPLE_TEMPLATES_ID);
+
 
 const ROLES = ["HOOK", "CONTEXT", "INSIGHT", "TWIST", "CTA"];
 

@@ -86,14 +86,14 @@ export function Sidebar({
           <button
             type="button"
             onClick={onOpenApi}
-            className="mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-line bg-card-2 px-3 text-[12.5px] font-semibold text-muted transition-colors hover:border-amber/50 hover:text-ink"
+            className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-line bg-card-2 px-3 text-[12.5px] font-semibold text-muted transition-colors hover:border-amber/50 hover:text-ink"
           >
             <KeyRound className="h-4 w-4" />
             {t("apiEngine")}
           </button>
         </div>
         <div
-          className="flex h-9 items-center rounded-lg border border-line bg-card p-1"
+          className="flex h-11 items-center rounded-lg border border-line bg-card p-1"
           role="group"
           aria-label={t("switchLanguage")}
         >
@@ -103,7 +103,7 @@ export function Sidebar({
               type="button"
               onClick={() => onChangeUiLang(lang)}
               aria-pressed={uiLang === lang}
-              className={`flex h-7 flex-1 items-center justify-center rounded-md text-[12px] font-bold uppercase transition-colors ${
+              className={`flex h-9 flex-1 items-center justify-center rounded-md text-[12px] font-bold uppercase transition-colors ${
                 uiLang === lang ? "bg-amber text-[#02113f]" : "text-muted hover:text-ink"
               }`}
             >
@@ -118,7 +118,7 @@ export function Sidebar({
 
 export function MobileTopBar({ onOpenHistory, onOpenApi, historyCount, uiLang, onChangeUiLang, t }) {
   return (
-    <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-line bg-[#02113f]/85 px-4 backdrop-blur lg:hidden">
+    <header className="sticky top-0 z-40 flex min-h-14 py-1.5 items-center justify-between border-b border-line bg-[#02113f]/85 px-4 backdrop-blur lg:hidden">
       <div className="flex items-center gap-2">
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber text-[#02113f]">
           <Zap className="h-4.5 w-4.5" strokeWidth={2.5} />
@@ -126,14 +126,14 @@ export function MobileTopBar({ onOpenHistory, onOpenApi, historyCount, uiLang, o
         <span className="font-display text-[15px] font-extrabold text-white">ShortFlow Studio</span>
       </div>
       <div className="flex items-center gap-1.5">
-        <div className="flex h-8 items-center rounded-lg border border-line bg-card p-0.5" role="group" aria-label={t("switchLanguage")}>
+        <div className="flex h-11 items-center rounded-lg border border-line bg-card p-0.5" role="group" aria-label={t("switchLanguage")}>
           {["en", "id"].map((lang) => (
             <button
               key={lang}
               type="button"
               onClick={() => onChangeUiLang(lang)}
               aria-pressed={uiLang === lang}
-              className={`flex h-6.5 w-8 items-center justify-center rounded-md text-[11px] font-bold uppercase ${
+              className={`flex h-10 w-11 items-center justify-center rounded-md text-[11px] font-bold uppercase ${
                 uiLang === lang ? "bg-amber text-[#02113f]" : "text-muted"
               }`}
             >
@@ -141,10 +141,10 @@ export function MobileTopBar({ onOpenHistory, onOpenApi, historyCount, uiLang, o
             </button>
           ))}
         </div>
-        <button type="button" onClick={onOpenApi} aria-label={t("apiEngine")} className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-card text-muted">
+        <button type="button" onClick={onOpenApi} aria-label={t("apiEngine")} className="flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-card text-muted">
           <KeyRound className="h-4 w-4" />
         </button>
-        <button type="button" onClick={onOpenHistory} aria-label={t("history")} className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-card text-muted">
+        <button type="button" onClick={onOpenHistory} aria-label={t("history")} className="relative flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-card text-muted">
           <History className="h-4 w-4" />
           {historyCount > 0 && (
             <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber px-1 text-[10px] font-bold text-[#02113f]">
@@ -191,15 +191,23 @@ export function BottomNav({ activeTab, onChangeTab, onOpenApi, t }) {
   );
 }
 
-function ScoreBar({ label, pct, className }) {
+function ScoreBar({ label, pct, className, empty, target }) {
   return (
     <div>
       <div className="mb-1 flex items-center justify-between text-[11.5px] font-medium text-muted">
         <span>{label}</span>
-        <span className="tabular-nums text-faint">{pct}%</span>
+        <span className="tabular-nums text-faint">{empty ? `target ${target}%` : `${pct}%`}</span>
       </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
-        <div className={`h-full rounded-full ${className}`} style={{ width: `${pct}%` }} />
+      <div className="relative h-1.5 overflow-hidden rounded-full bg-white/10">
+        {empty ? (
+          <div
+            className={`h-full rounded-full opacity-25 ${className}`}
+            style={{ width: `${target}%` }}
+            aria-hidden="true"
+          />
+        ) : (
+          <div className={`h-full rounded-full ${className}`} style={{ width: `${pct}%` }} />
+        )}
       </div>
     </div>
   );
@@ -220,7 +228,7 @@ export function PreviewAside({ scenes, telemetry, targetDuration, onExportJson, 
             type="button"
             onClick={onExportJson}
             disabled={scenes.length === 0}
-            className="rounded-full bg-[#02113f]/80 px-3.5 py-1.5 text-[12px] font-semibold text-white ring-1 ring-line transition hover:bg-[#02113f] disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-11 rounded-full bg-[#02113f]/80 px-3.5 py-1.5 text-[12px] font-semibold text-white ring-1 ring-line transition hover:bg-[#02113f] disabled:cursor-not-allowed disabled:opacity-50"
           >
             Export.JSON
           </button>
@@ -241,18 +249,32 @@ export function PreviewAside({ scenes, telemetry, targetDuration, onExportJson, 
                     : "A strong hook in the first 3 seconds"}
               </p>
             </div>
+            {!first && (
+              <ol className="mt-3 flex flex-col gap-1.5" aria-label={uiLang === "id" ? "Cara kerja" : "How it works"}>
+                {(uiLang === "id"
+                  ? ["Tempel materi sumber", "Atur durasi & gaya", "Buat blueprint, lalu ekspor"]
+                  : ["Paste source material", "Set duration & style", "Generate, then export"]
+                ).map((step, i) => (
+                  <li key={step} className="flex items-center gap-2 rounded-lg bg-[#eef5ff] px-2.5 py-1.5 text-[11.5px] font-semibold text-[#1e3a5f]">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-[10px] font-extrabold text-white">{i + 1}</span>
+                    {step}
+                  </li>
+                ))}
+              </ol>
+            )}
             <div className="mt-auto flex flex-col gap-2">
               {["CONTEXT", "INSIGHT", "CTA"].map((role) => {
                 const scene = scenes.find((s) => s.role === role);
+                const emptyText = {
+                  CONTEXT: uiLang === "id" ? "Konteks yang bikin penonton paham" : "Context that makes it click",
+                  INSIGHT: uiLang === "id" ? "Insight utama yang diingat" : "The insight they remember",
+                  CTA: uiLang === "id" ? "Ajakan bertindak di akhir" : "The closing call to action",
+                }[role];
                 return (
                   <div key={role} className="rounded-xl bg-[#f1f6fd] px-3 py-2">
                     <p className="text-[10px] font-extrabold tracking-wider text-brand">{role}</p>
                     <p className="truncate text-[12px] text-[#475569]">
-                      {scene
-                        ? scene.voiceover
-                        : uiLang === "id"
-                          ? "Muncul setelah blueprint dibuat"
-                          : "Appears after generating"}
+                      {scene ? scene.voiceover : emptyText}
                     </p>
                   </div>
                 );
@@ -275,22 +297,22 @@ export function PreviewAside({ scenes, telemetry, targetDuration, onExportJson, 
           </span>
         </div>
         <div className="mt-3 flex flex-col gap-3">
-          <ScoreBar label="Hook" pct={hookPct} className="bg-amber" />
-          <ScoreBar label="Insight" pct={hasInsight ? 85 : 0} className="bg-emerald" />
-          <ScoreBar label="CTA" pct={hasCta ? 80 : 0} className="bg-brand" />
+          <ScoreBar label="Hook" pct={hookPct} className="bg-amber" empty={scenes.length === 0} target={90} />
+          <ScoreBar label="Insight" pct={hasInsight ? 85 : 0} className="bg-emerald" empty={scenes.length === 0} target={85} />
+          <ScoreBar label="CTA" pct={hasCta ? 80 : 0} className="bg-brand" empty={scenes.length === 0} target={80} />
         </div>
         <p className="mt-3 text-[12px] leading-relaxed text-faint">
           {scenes.length > 0
             ? `${scenes.length} scene · ${telemetry.totalSec.toFixed(1)}s / ${targetDuration}s`
             : uiLang === "id"
-              ? "Buat blueprint untuk melihat skor."
-              : "Generate a blueprint to see the score."}
+              ? "Bar pudar = target skor. Buat blueprint untuk melihat skor aslimu."
+              : "Faded bars are score targets. Generate a blueprint to see your real score."}
         </p>
         <button
           type="button"
           onClick={onTrySample}
           disabled={generating}
-          className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-line bg-card-2 text-[13px] font-semibold text-muted transition-colors hover:border-amber/50 hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-line bg-card-2 text-[13px] font-semibold text-muted transition-colors hover:border-amber/50 hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
         >
           <Wand2 className="h-4 w-4 text-amber" />
           {t("trySampleBlueprint")}

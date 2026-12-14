@@ -8,7 +8,7 @@ import {
   Wand2,
   Loader2,
 } from "lucide-react";
-import { PRESET_NAMES, SAMPLE_TEMPLATES, TEMPLATE_NAMES } from "../services/generator.js";
+import { PRESET_NAMES, SAMPLE_TEMPLATES, SAMPLE_TEMPLATES_ID, TEMPLATE_NAMES, TEMPLATE_NAMES_ID } from "../services/generator.js";
 
 export default function LeftPanel({
   source,
@@ -67,7 +67,7 @@ export default function LeftPanel({
   };
 
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex flex-col gap-3">
       {/* Source material */}
       <div className="rounded-xl border border-line bg-card p-4">
         <div className="mb-2 flex items-center justify-between">
@@ -87,7 +87,7 @@ export default function LeftPanel({
             setActiveTemplate(null);
           }}
           placeholder={t("sourcePlaceholder")}
-          rows={7}
+          rows={5}
           className="w-full resize-y rounded-lg border border-line bg-canvas px-3 py-2.5 text-[13.5px] leading-relaxed text-ink placeholder:text-faint focus:border-amber/60 focus:outline-none focus:ring-1 focus:ring-amber/40"
         />
         <div className="mt-2 flex items-start gap-2">
@@ -113,14 +113,14 @@ export default function LeftPanel({
                 role="listbox"
                 className="absolute z-20 mt-1.5 w-full overflow-hidden rounded-lg border border-line bg-card shadow-xl shadow-black/60"
               >
-                {TEMPLATE_NAMES.map((name) => (
+                {(uiLang === "id" ? TEMPLATE_NAMES_ID : TEMPLATE_NAMES).map((name) => (
                   <li key={name}>
                     <button
                       type="button"
                       role="option"
                       aria-selected={activeTemplate === name}
                       onClick={() => {
-                        setSource(SAMPLE_TEMPLATES[name]);
+                        setSource((uiLang === "id" ? SAMPLE_TEMPLATES_ID : SAMPLE_TEMPLATES)[name]);
                         setActiveTemplate(name);
                         setTemplatesOpen(false);
                       }}
@@ -181,7 +181,8 @@ export default function LeftPanel({
           {t("productionSettings")}
         </h2>
 
-        <div className="mb-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div>
           <span className="mb-1.5 block text-[12px] font-medium text-muted">
             {t("targetDuration")}
           </span>
@@ -203,7 +204,7 @@ export default function LeftPanel({
           </div>
         </div>
 
-        <div className="mb-3">
+        <div>
           <span className="mb-1.5 block text-[12px] font-medium text-muted">
             {t("maxClipLength")}
           </span>
@@ -228,7 +229,7 @@ export default function LeftPanel({
           </p>
         </div>
 
-        <div className="mb-3">
+        <div>
           <label htmlFor="visual-preset" className="mb-1.5 block text-[12px] font-medium text-muted">
             {t("visualPreset")}
           </label>
@@ -310,13 +311,15 @@ export default function LeftPanel({
             </p>
           )}
         </div>
+        </div>
       </div>
 
       {/* Generate */}
       <button
         type="button"
         onClick={onGenerate}
-        disabled={generating}
+        disabled={generating || !source.trim()}
+        aria-describedby={!source.trim() ? "generate-hint" : undefined}
         className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber text-[15px] font-bold text-[#02113f] shadow-[0_8px_24px_-8px_rgba(245,158,11,0.6)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {generating ? (
@@ -331,6 +334,11 @@ export default function LeftPanel({
           </>
         )}
       </button>
+      {!source.trim() && !generating && (
+        <p id="generate-hint" className="-mt-1 text-center text-[12px] font-medium leading-relaxed text-amber">
+          {t("generateHintEmpty")}
+        </p>
+      )}
       {engineNote && (
         <p className="text-center text-[12px] leading-relaxed text-faint">
           {engineNote}

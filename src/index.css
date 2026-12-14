@@ -95,3 +95,27 @@ body {
       #020d24 100%
     );
 }
+
+/* Keyboard focus is always visible, on every control. */
+:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 2px;
+}
+textarea:focus-visible,
+input:focus-visible {
+  outline-offset: 0;
+}
+/* Touch targets: at least 44px tall on small screens / coarse pointers. */
+@media (max-width: 1023px), (pointer: coarse) {
+  button {
+    min-height: 44px;
+  }
+  button[aria-label],
+  button[title] {
+    min-width: 44px;
+  }
+  input[type="text"],
+  input[type="password"] {
+    min-height: 44px;
+  }
+}

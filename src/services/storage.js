@@ -2,7 +2,7 @@
  * localStorage persistence for ShortFlow Studio.
  * History: shortflow_history_v1 (bounded to the latest 20 projects).
  * Engine config: shortflow_engine_v1 (API provider + keys, browser-only).
- * UI language: shortflow_ui_lang_v1 ("en" | "id", defaults to "en").
+ * UI language: shortflow_ui_lang_v1 ("en" | "id", defaults to "id").
  * Script language: shortflow_script_lang_v1 ("Indonesian" | "English";
  * unset until the user picks one, so fresh users can default to the
  * UI language).
@@ -14,13 +14,13 @@ export const UI_LANG_KEY = "shortflow_ui_lang_v1";
 export const SCRIPT_LANG_KEY = "shortflow_script_lang_v1";
 const HISTORY_LIMIT = 20;
 
-/** Interface language ("en" | "id"). Defaults to "en". */
+/** Interface language ("en" | "id"). Defaults to "id" for new visitors. */
 export function loadUiLang() {
   try {
     const raw = localStorage.getItem(UI_LANG_KEY);
-    return raw === "id" || raw === "en" ? raw : "en";
+    return raw === "id" || raw === "en" ? raw : "id";
   } catch {
-    return "en";
+    return "id";
   }
 }
 
@@ -130,11 +130,12 @@ export function clearEngineKeys() {
 }
 
 /** Human-readable label for the currently active engine. */
-export function engineLabel(config) {
-  if (!config) return "Built-in Heuristic Engine";
+export function engineLabel(config, uiLang = "id") {
+  const builtIn = uiLang === "id" ? "Engine Heuristik Bawaan" : "Built-in Heuristic Engine";
+  if (!config) return builtIn;
   if (config.provider === "gemini" && config.geminiKey) return `Gemini · ${config.geminiModel || "gemini-3.5-flash"}`;
   if (config.provider === "openai" && config.openaiKey) return `OpenAI · ${config.openaiModel || "gpt-4o-mini"}`;
   if (config.provider === "openrouter" && config.openrouterKey) return `OpenRouter · ${config.openrouterModel || "google/gemma-4-26b-a4b-it:free"}`;
-  if (config.provider !== "heuristic") return "Built-in Heuristic Engine (key missing)";
-  return "Built-in Heuristic Engine";
+  if (config.provider !== "heuristic") return uiLang === "id" ? `${builtIn} (key belum ada)` : `${builtIn} (key missing)`;
+  return builtIn;
 }

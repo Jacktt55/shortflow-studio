@@ -7,6 +7,7 @@ import ApiEngineModal from "./components/ApiEngineModal.jsx";
 import {
   generateBlueprint,
   SAMPLE_BRIEF,
+  SAMPLE_BRIEF_ID,
   VISUAL_PRESETS,
 } from "./services/generator.js";
 import {
@@ -120,6 +121,11 @@ export default function App() {
   // the script/voiceover output language.
   const [uiLang, setUiLang] = useState(() => loadUiLang());
   const t = useMemo(() => createTranslator(uiLang), [uiLang]);
+
+  // Keep <html lang> in sync with the interface language.
+  useEffect(() => {
+    document.documentElement.lang = uiLang;
+  }, [uiLang]);
 
   const handleUiLangChange = useCallback((lang) => {
     setUiLang(lang);
@@ -236,9 +242,10 @@ export default function App() {
 
   // Load the sample brief and generate from it in one click.
   const handleTrySample = useCallback(() => {
-    setSource(SAMPLE_BRIEF);
-    handleGenerate({ source: SAMPLE_BRIEF });
-  }, [handleGenerate]);
+    const sample = uiLang === "id" ? SAMPLE_BRIEF_ID : SAMPLE_BRIEF;
+    setSource(sample);
+    handleGenerate({ source: sample });
+  }, [handleGenerate, uiLang]);
 
   const handleVoiceoverChange = useCallback((index, text) => {
     setRawScenes((prev) =>
@@ -639,7 +646,7 @@ export default function App() {
         onChangeTab={handleChangeTab}
         onOpenHistory={() => setHistoryOpen(true)}
         onOpenApi={() => setApiOpen(true)}
-        engineLabel={engineLabel(engineConfig)}
+        engineLabel={engineLabel(engineConfig, uiLang)}
         historyCount={history.length}
         uiLang={uiLang}
         onChangeUiLang={handleUiLangChange}
@@ -654,18 +661,18 @@ export default function App() {
           onChangeUiLang={handleUiLangChange}
           t={t}
         />
-        <main id="workspace" className="mx-auto grid w-full max-w-[1280px] flex-1 grid-cols-1 gap-5 p-4 sm:p-6 xl:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="flex min-w-0 flex-col gap-5">
+        <main id="workspace" className="mx-auto grid w-full max-w-[1280px] flex-1 grid-cols-1 gap-4 p-4 sm:p-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="flex min-w-0 flex-col gap-4">
             <header className="pt-1 sm:pt-2">
               <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-white/15 px-3 py-1.5 text-[11.5px] font-medium text-white backdrop-blur">
                 ShortFlow Studio · {uiLang === "id" ? "Blueprint Retensi" : "Retention Blueprint"}
               </span>
-              <h1 className="font-display mt-4 max-w-2xl text-[34px] font-extrabold leading-[1.08] tracking-tight text-white sm:text-[46px]">
+              <h1 className="font-display mt-3 max-w-2xl text-[30px] font-extrabold leading-[1.08] tracking-tight text-white sm:text-[40px]">
                 {uiLang === "id"
                   ? "Bikin Short yang ditonton sampai habis"
                   : "Make Shorts people watch to the end"}
               </h1>
-              <p className="mt-2.5 max-w-xl text-[14.5px] leading-relaxed text-blue-100">
+              <p className="mt-2 max-w-xl text-[14px] leading-relaxed text-blue-100">
                 {uiLang === "id"
                   ? "Satu materi jadi blueprint scene, skor retensi, dan ekspor siap produksi."
                   : "One source becomes a scene blueprint, retention score, and production-ready exports."}
@@ -690,7 +697,7 @@ export default function App() {
               engineNote={
                 engineConfig.provider === "heuristic"
                   ? t("engineNoteHeuristic")
-                  : t("engineNoteLlm", { label: engineLabel(engineConfig) })
+                  : t("engineNoteLlm", { label: engineLabel(engineConfig, uiLang) })
               }
               uiLang={uiLang}
               t={t}
