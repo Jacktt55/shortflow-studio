@@ -226,18 +226,21 @@ export function PreviewAside({ scenes, telemetry, targetDuration, onExportJson, 
           </button>
         </div>
         <div className="relative mx-auto aspect-[9/16] w-full max-w-[240px] overflow-hidden rounded-[1.6rem] border border-line bg-white text-[#0f1e38] shadow-2xl shadow-blue-950/40">
-          <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#0064e0] to-transparent opacity-90" />
           <div className="relative flex h-full flex-col p-4">
-            <span className="self-start rounded-full bg-[#02113f]/80 px-2.5 py-1 text-[10px] font-bold tracking-wide text-white">
-              {first ? `HOOK · ${t("scene", { n: 1 })}` : "HOOK"}
-            </span>
-            <p className="font-display mt-4 text-[19px] font-extrabold leading-snug text-white [text-shadow:0_2px_10px_rgba(2,17,63,0.45)]">
-              {first
-                ? first.voiceover
-                : uiLang === "id"
-                  ? "Hook kuat di 3 detik pertama"
-                  : "A strong hook in the first 3 seconds"}
-            </p>
+            {/* Hook sits on a solid navy panel so white text stays
+                readable no matter how long the voiceover wraps. */}
+            <div className="rounded-2xl bg-gradient-to-br from-[#02113f] via-[#003a9e] to-[#0064e0] p-3.5 shadow-lg shadow-blue-950/30">
+              <span className="inline-block rounded-full bg-amber px-2.5 py-1 text-[10px] font-extrabold tracking-wide text-[#02113f]">
+                {first ? `HOOK · ${t("scene", { n: 1 })}` : "HOOK"}
+              </span>
+              <p className="font-display mt-3 line-clamp-6 text-[19px] font-extrabold leading-snug text-white">
+                {first
+                  ? first.voiceover
+                  : uiLang === "id"
+                    ? "Hook kuat di 3 detik pertama"
+                    : "A strong hook in the first 3 seconds"}
+              </p>
+            </div>
             <div className="mt-auto flex flex-col gap-2">
               {["CONTEXT", "INSIGHT", "CTA"].map((role) => {
                 const scene = scenes.find((s) => s.role === role);

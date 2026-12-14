@@ -163,11 +163,11 @@ export default function LeftPanel({
         </label>
         <textarea
           id="style-anchor"
-          rows={2}
+          rows={3}
           value={styleAnchor}
           onChange={(e) => setStyleAnchor(e.target.value)}
           placeholder={t("styleAnchorPlaceholder")}
-          className="w-full  resize-y rounded-lg border border-line bg-canvas px-3 py-2.5 text-[13px] leading-relaxed text-ink placeholder:text-faint focus:border-amber/60 focus:outline-none focus:ring-1 focus:ring-amber/40"
+          className="min-h-[6.75rem] w-full resize-y rounded-lg border border-line bg-canvas px-3 py-2.5 text-[13px] leading-relaxed text-ink placeholder:text-faint focus:border-amber/60 focus:outline-none focus:ring-1 focus:ring-amber/40 sm:min-h-0"
         />
         <p className="mt-2 text-[12px] leading-relaxed text-faint">
           {t("styleAnchorNote")}

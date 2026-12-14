@@ -40,6 +40,16 @@ export default function ApiEngineModal({ open, config, onClose, onSave, t }) {
     if (open) testRunRef.current += 1;
   }, [open]);
 
+  // Escape closes the modal, like every standard dialog.
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const set = (patch) => {
@@ -294,18 +304,18 @@ export default function ApiEngineModal({ open, config, onClose, onSave, t }) {
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <button
             type="button"
             onClick={handleSave}
-            className="h-10 flex-1 rounded-lg bg-amber text-[14px] font-bold text-[#02113f] transition-colors hover:brightness-110"
+            className="min-h-11 w-full rounded-lg bg-amber px-4 py-2.5 text-[14px] font-bold leading-snug text-[#02113f] transition-colors hover:brightness-110 sm:w-auto sm:flex-1"
           >
             {t("saveEngine")}
           </button>
           <button
             type="button"
             onClick={handleClearKeys}
-            className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-line px-3 text-[13px] font-semibold text-muted transition-colors hover:text-rose-300"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-line px-3 py-2.5 text-[13px] font-semibold text-muted transition-colors hover:text-rose-300 sm:w-auto"
             title={t("clearKeysTitle")}
           >
             <Trash2 className="h-4 w-4" />

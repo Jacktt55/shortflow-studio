@@ -126,6 +126,17 @@ export default function App() {
     saveUiLang(lang);
   }, []);
   const [activeTab, setActiveTab] = useState("blueprint");
+  // Tab content lives below the source form, so switching tabs must
+  // visibly move the viewport there — otherwise a click only changes
+  // the sidebar highlight and looks broken.
+  const handleChangeTab = useCallback((tab) => {
+    setActiveTab(tab);
+    window.requestAnimationFrame(() => {
+      document
+        .getElementById("tab-content")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }, []);
   const [isPlaying, setIsPlaying] = useState(false);
   const [activeSceneId, setActiveSceneId] = useState(null);
   const [speakingSceneId, setSpeakingSceneId] = useState(null);
@@ -625,7 +636,7 @@ export default function App() {
     <div className="page-gradient flex min-h-full text-ink">
       <Sidebar
         activeTab={activeTab}
-        onChangeTab={setActiveTab}
+        onChangeTab={handleChangeTab}
         onOpenHistory={() => setHistoryOpen(true)}
         onOpenApi={() => setApiOpen(true)}
         engineLabel={engineLabel(engineConfig)}
@@ -686,7 +697,7 @@ export default function App() {
             />
             <RightPanel
               activeTab={activeTab}
-              onChangeTab={setActiveTab}
+              onChangeTab={handleChangeTab}
               scenes={scenes}
               telemetry={telemetry}
               targetDuration={targetDuration}
@@ -732,7 +743,7 @@ export default function App() {
           {t("footer")}
         </footer>
       </div>
-      <BottomNav activeTab={activeTab} onChangeTab={setActiveTab} onOpenApi={() => setApiOpen(true)} t={t} />
+      <BottomNav activeTab={activeTab} onChangeTab={handleChangeTab} onOpenApi={() => setApiOpen(true)} t={t} />
 
       <HistoryDrawer
         open={historyOpen}

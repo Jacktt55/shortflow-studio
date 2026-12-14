@@ -237,8 +237,21 @@ export default function RightPanel({
     window.setTimeout(() => setCopiedAll(false), 1600);
   };
 
+  const activeTabMeta = TABS.find((tab) => tab.id === activeTab) || TABS[0];
+  const ActiveTabIcon = activeTabMeta.icon;
+
   return (
-    <section className="flex flex-col gap-4">
+    <section id="tab-content" className="flex scroll-mt-20 flex-col gap-4 lg:scroll-mt-6">
+      {/* Visible tab heading so a tab switch is obvious even when the
+          content area is already in view. */}
+      <div key={activeTab} className="animate-fade-up flex items-center gap-2.5">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber text-[#02113f]">
+          <ActiveTabIcon className="h-4.5 w-4.5" />
+        </span>
+        <h2 className="font-display text-[20px] font-extrabold tracking-tight text-white">
+          {t(activeTabMeta.labelKey)}
+        </h2>
+      </div>
       {/* Notice (fallback / errors) */}
       {notice && (
         <div className="flex items-start gap-2 rounded-xl border border-amber/40 bg-amber/10 px-3.5 py-3 text-[13px] leading-relaxed text-amber">

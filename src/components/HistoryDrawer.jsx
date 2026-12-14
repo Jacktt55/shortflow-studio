@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { X, Trash2, FolderOpen, Clock3, Layers } from "lucide-react";
 
 function timeAgo(iso, t) {
@@ -13,6 +14,16 @@ function timeAgo(iso, t) {
 }
 
 export default function HistoryDrawer({ open, history, onClose, onLoad, onDelete, t }) {
+  // Escape closes the drawer, like every standard dialog.
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50">
