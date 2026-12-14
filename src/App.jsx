@@ -635,7 +635,7 @@ export default function App() {
       <section className="hero-gradient text-white">
         <div className="mx-auto w-full max-w-[1440px] px-4 pb-10 pt-6 sm:px-8 sm:pb-14 sm:pt-8">
           <div className="flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-[12.5px] font-medium backdrop-blur">
+            <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-white/15 px-3 py-1.5 text-[11.5px] font-medium backdrop-blur sm:px-3.5 sm:text-[12.5px]">
               ShortFlow Studio · {uiLang === "id" ? "Blueprint Retensi" : "Retention Blueprint"}
             </span>
             <button
