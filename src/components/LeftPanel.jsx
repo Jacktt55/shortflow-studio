@@ -67,11 +67,12 @@ export default function LeftPanel({
   };
 
   return (
-    <section className="flex flex-col gap-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
+    <section className="flex flex-col gap-4">
       {/* Source material */}
       <div className="rounded-xl border border-line bg-card p-4">
         <div className="mb-2 flex items-center justify-between">
-          <label htmlFor="source-input" className="text-[13px] font-semibold text-ink">
+          <label htmlFor="source-input" className="flex items-center gap-2 text-[13px] font-semibold text-ink">
+            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-amber text-[12px] font-extrabold text-[#02113f]">1</span>
             {t("sourceMaterial")}
           </label>
           <span className="text-[11px] font-medium tabular-nums text-faint">
@@ -175,7 +176,8 @@ export default function LeftPanel({
 
       {/* Production settings */}
       <div className="rounded-xl border border-line bg-card p-4">
-        <h2 className="mb-3 text-[13px] font-semibold text-ink">
+        <h2 className="mb-3 flex items-center gap-2 text-[13px] font-semibold text-ink">
+          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-brand text-[12px] font-extrabold text-white">2</span>
           {t("productionSettings")}
         </h2>
 

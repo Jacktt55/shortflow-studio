@@ -161,6 +161,8 @@ function VisualPromptCard({ scene, index, styleAnchor, aiTool, onCopy, t }) {
 }
 
 export default function RightPanel({
+  activeTab,
+  onChangeTab,
   scenes,
   telemetry,
   targetDuration,
@@ -195,7 +197,6 @@ export default function RightPanel({
   // Max Clip Length and must not make an over-long script look fine.
   const fit = pacingFit(telemetry.speechSec, telemetry.totalSec, targetDuration);
   const overTarget = fit.overTarget;
-  const [activeTab, setActiveTab] = useState("blueprint");
   // Compact view: collapse every card's Visual & Motion Prompt block so
   // voiceovers can be scanned without excessive scrolling. Each card can
   // still be expanded individually.
@@ -316,7 +317,7 @@ export default function RightPanel({
 
       {/* Segmented 4-tab bar */}
       <div
-        className="flex gap-1 rounded-lg border border-line bg-card p-1"
+        className="hidden"
         role="tablist"
         aria-label="Studio workspace"
       >
@@ -326,7 +327,7 @@ export default function RightPanel({
             type="button"
             role="tab"
             aria-selected={activeTab === id}
-            onClick={() => setActiveTab(id)}
+            onClick={() => onChangeTab(id)}
             className={`flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md px-1 text-[12px] font-semibold transition-colors sm:text-[12.5px] ${
               activeTab === id
                 ? "bg-amber text-[#02113f]"
