@@ -1,15 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #090a0f;
-  --color-card: #12151e;
-  --color-card-2: #171b28;
-  --color-line: #1f2433;
-  --color-ink: #f8fafc;
-  --color-muted: #94a3b8;
+  --color-canvas: #eef5ff;
+  --color-card: #ffffff;
+  --color-card-2: #f1f6fd;
+  --color-line: #d7e5f5;
+  --color-ink: #0f1e38;
+  --color-muted: #475569;
   --color-faint: #64748b;
-  --color-amber: #f59e0b;
-  --color-emerald: #10b981;
+  --color-amber: #d97706;
+  --color-emerald: #059669;
+  --color-brand: #0064e0;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
 html,
@@ -21,26 +24,25 @@ body,
 body {
   background: var(--color-canvas);
   color: var(--color-ink);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: rgba(245, 158, 11, 0.35);
+  background: rgba(0, 100, 224, 0.25);
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #2a3042 transparent;
+  scrollbar-color: #b9cfe8 transparent;
 }
 *::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 *::-webkit-scrollbar-thumb {
-  background: #2a3042;
+  background: #b9cfe8;
   border-radius: 8px;
 }
 *::-webkit-scrollbar-track {
@@ -73,4 +75,9 @@ body {
 }
 .animate-slide-in {
   animation: slide-in 0.22s ease both;
+}
+
+.font-display { font-family: var(--font-display); }
+.hero-gradient {
+  background: linear-gradient(180deg, #020b33 0%, #003a9e 38%, #0064e0 68%, #00b7f1 100%);
 }

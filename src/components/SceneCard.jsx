@@ -16,10 +16,10 @@ import { buildCombinedVisualPrompt, formatSeconds } from "../utils/pacing.js";
 
 const ROLE_STYLES = {
   HOOK: "border-amber/40 bg-amber/10 text-amber",
-  CONTEXT: "border-sky-400/40 bg-sky-400/10 text-sky-300",
+  CONTEXT: "border-sky-400/40 bg-sky-400/10 text-sky-700",
   INSIGHT: "border-emerald/40 bg-emerald/10 text-emerald",
-  TWIST: "border-violet-400/40 bg-violet-400/10 text-violet-300",
-  CTA: "border-rose-400/40 bg-rose-400/10 text-rose-300",
+  TWIST: "border-violet-400/40 bg-violet-400/10 text-violet-700",
+  CTA: "border-rose-400/40 bg-rose-400/10 text-rose-600",
 };
 
 export default function SceneCard({
@@ -96,7 +96,7 @@ export default function SceneCard({
           </span>
         )}
         {scene.durationSec > 6.0 && (
-          <span className="inline-flex items-center gap-1 rounded-full border border-violet-400/50 bg-violet-400/10 px-2 py-0.5 text-[11px] font-semibold text-violet-300">
+          <span className="inline-flex items-center gap-1 rounded-full border border-violet-400/50 bg-violet-400/10 px-2 py-0.5 text-[11px] font-semibold text-violet-700">
             <Timer className="h-3 w-3" />
             {t("retentionWarning", { d: scene.durationSec.toFixed(1) })}
           </span>
@@ -124,7 +124,7 @@ export default function SceneCard({
             type="button"
             onClick={() => onDelete(index)}
             title={t("deleteScene")}
-            className="flex h-7 w-7 items-center justify-center rounded-md border border-line text-muted transition-colors hover:border-rose-400/50 hover:text-rose-300"
+            className="flex h-7 w-7 items-center justify-center rounded-md border border-line text-muted transition-colors hover:border-rose-400/50 hover:text-rose-600"
           >
             <Trash2 className="h-4 w-4" />
           </button>
@@ -180,7 +180,7 @@ export default function SceneCard({
           <button
             type="button"
             onClick={onStopScene}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-rose-400/15 px-3 text-[12.5px] font-semibold text-rose-300 transition-colors hover:bg-rose-400/25"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-rose-400/15 px-3 text-[12.5px] font-semibold text-rose-600 transition-colors hover:bg-rose-400/25"
           >
             <Square className="h-3.5 w-3.5" />
             {t("stop")}

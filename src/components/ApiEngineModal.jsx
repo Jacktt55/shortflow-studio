@@ -279,7 +279,7 @@ export default function ApiEngineModal({ open, config, onClose, onSave, t }) {
               </p>
             )}
             {testState.status === "error" && (
-              <p className="mt-2 flex items-start gap-1.5 rounded-lg border border-rose-400/30 bg-rose-400/10 px-3 py-2 text-[12.5px] leading-relaxed text-rose-300">
+              <p className="mt-2 flex items-start gap-1.5 rounded-lg border border-rose-400/30 bg-rose-400/10 px-3 py-2 text-[12.5px] leading-relaxed text-rose-600">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{t("connectionFailed", { detail: testState.message })}</span>
               </p>
@@ -298,14 +298,14 @@ export default function ApiEngineModal({ open, config, onClose, onSave, t }) {
           <button
             type="button"
             onClick={handleSave}
-            className="h-10 flex-1 rounded-lg bg-amber text-[14px] font-bold text-canvas transition-colors hover:brightness-110"
+            className="h-10 flex-1 rounded-lg bg-amber text-[14px] font-bold text-[#0b1b33] transition-colors hover:brightness-110"
           >
             {t("saveEngine")}
           </button>
           <button
             type="button"
             onClick={handleClearKeys}
-            className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-line px-3 text-[13px] font-semibold text-muted transition-colors hover:text-rose-300"
+            className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-line px-3 text-[13px] font-semibold text-muted transition-colors hover:text-rose-600"
             title={t("clearKeysTitle")}
           >
             <Trash2 className="h-4 w-4" />

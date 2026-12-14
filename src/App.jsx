@@ -632,7 +632,96 @@ export default function App() {
         t={t}
       />
 
-      <main className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 gap-4 p-4 sm:p-5 lg:grid-cols-[minmax(0,38%)_minmax(0,62%)]">
+      <section className="hero-gradient text-white">
+        <div className="mx-auto w-full max-w-[1440px] px-4 pb-10 pt-6 sm:px-8 sm:pb-14 sm:pt-8">
+          <div className="flex items-center justify-between gap-3">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-[12.5px] font-medium backdrop-blur">
+              ShortFlow Studio · {uiLang === "id" ? "Blueprint Retensi" : "Retention Blueprint"}
+            </span>
+            <button
+              type="button"
+              onClick={handleExportJson}
+              disabled={scenes.length === 0}
+              className="rounded-full bg-[#02113f]/80 px-4 py-1.5 text-[12.5px] font-semibold text-white transition hover:bg-[#02113f] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Export.JSON
+            </button>
+          </div>
+          <h1 className="font-display mt-8 max-w-3xl text-[40px] font-extrabold leading-[1.05] tracking-tight sm:mt-12 sm:text-[64px]">
+            {uiLang === "id"
+              ? "Bikin Short yang ditonton sampai habis"
+              : "Make Shorts people watch to the end"}
+          </h1>
+          <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-blue-100 sm:text-[17px]">
+            {uiLang === "id"
+              ? "Satu materi jadi blueprint scene, skor retensi, dan ekspor siap produksi."
+              : "One source becomes a scene blueprint, retention score, and production-ready exports."}
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a
+              href="#workspace"
+              className="font-display inline-flex h-12 items-center rounded-full bg-white px-6 text-[15px] font-extrabold text-brand shadow-lg shadow-blue-950/25 transition hover:bg-blue-50"
+            >
+              {uiLang === "id" ? "Mulai Blueprint →" : "Start Blueprint →"}
+            </a>
+            <button
+              type="button"
+              onClick={() => {
+                handleTrySample();
+                document.getElementById("workspace")?.scrollIntoView({ behavior: "smooth" });
+              }}
+              className="inline-flex h-12 items-center rounded-full bg-[#003a9e]/80 px-6 text-[15px] font-semibold text-white backdrop-blur transition hover:bg-[#003a9e]"
+            >
+              {uiLang === "id" ? "Lihat Contoh" : "See Example"}
+            </button>
+          </div>
+          <div className="mt-10 grid grid-cols-1 gap-4 sm:mt-14 md:grid-cols-3">
+            <article className="rounded-3xl bg-white p-5 text-ink shadow-2xl shadow-blue-950/30 md:-rotate-2">
+              <h2 className="font-display flex items-center gap-2.5 text-[17px] font-extrabold">
+                <span className="h-7 w-7 rounded-lg bg-amber" aria-hidden="true" />
+                {uiLang === "id" ? "Materi Sumber" : "Source Material"}
+              </h2>
+              <p className="mt-4 rounded-xl bg-card-2 px-3 py-2.5 text-[13px] text-muted">
+                {uiLang === "id" ? "Topik contoh: cara kerja AI agent" : "Example topic: how AI agents work"}
+              </p>
+              <ul className="mt-3 space-y-1.5 text-[13px] text-muted">
+                <li>● {uiLang === "id" ? `Durasi ${targetDuration} detik` : `${targetDuration}s duration`}</li>
+                <li>● Preset: {preset}</li>
+              </ul>
+            </article>
+            <article className="rounded-3xl bg-white p-5 text-ink shadow-2xl shadow-blue-950/30 md:-translate-y-3 md:rotate-1">
+              <h2 className="font-display flex items-center gap-2.5 text-[17px] font-extrabold">
+                <span className="h-7 w-7 rounded-lg bg-emerald" aria-hidden="true" />
+                {uiLang === "id" ? "Skor Retensi" : "Retention Score"}
+                {scenes.length > 0 ? ` · ${telemetry.hook.strength}` : ""}
+              </h2>
+              <p className="mt-4 rounded-xl bg-card-2 px-3 py-2.5 text-[13px] text-muted">
+                {uiLang === "id" ? "Hook kuat di 3 detik pertama" : "Strong hook in the first 3 seconds"}
+              </p>
+              <ul className="mt-3 space-y-1.5 text-[13px] text-muted">
+                <li>● {uiLang === "id" ? "Insight jelas, satu fokus" : "Clear insight, one focus"}</li>
+                <li>● {uiLang === "id" ? "CTA ajakan komentar" : "Comment-driving CTA"}</li>
+              </ul>
+            </article>
+            <article className="rounded-3xl bg-white p-5 text-ink shadow-2xl shadow-blue-950/30 md:rotate-2">
+              <h2 className="font-display flex items-center gap-2.5 text-[17px] font-extrabold">
+                <span className="h-7 w-7 rounded-lg bg-brand" aria-hidden="true" />
+                Scene Blueprint
+              </h2>
+              <p className="mt-4 rounded-xl bg-card-2 px-3 py-2.5 text-[13px] text-muted">
+                HOOK — {uiLang === "id" ? "masalah dibuka" : "open the problem"}
+              </p>
+              <ul className="mt-3 space-y-1.5 text-[13px] text-muted">
+                <li>● CONTEXT — {uiLang === "id" ? "kenapa penting" : "why it matters"}</li>
+                <li>● INSIGHT — {uiLang === "id" ? "inti materi" : "core point"}</li>
+                <li>● CTA — {uiLang === "id" ? "ajakan komentar" : "comment prompt"}</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <main id="workspace" className="mx-auto grid w-full max-w-[1440px] flex-1 scroll-mt-4 grid-cols-1 gap-4 p-4 sm:p-5 lg:grid-cols-[minmax(0,38%)_minmax(0,62%)]">
         <LeftPanel
           source={source}
           setSource={setSource}

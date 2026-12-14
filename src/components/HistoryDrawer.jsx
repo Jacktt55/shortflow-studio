@@ -66,7 +66,7 @@ export default function HistoryDrawer({ open, history, onClose, onLoad, onDelete
                     <button
                       type="button"
                       onClick={() => onDelete(project.id)}
-                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-line text-muted transition-colors hover:border-rose-400/50 hover:text-rose-300"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-line text-muted transition-colors hover:border-rose-400/50 hover:text-rose-600"
                       title={t("deleteProject")}
                     >
                       <Trash2 className="h-3.5 w-3.5" />

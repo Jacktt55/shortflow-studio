@@ -110,7 +110,7 @@ export default function LeftPanel({
             {templatesOpen && (
               <ul
                 role="listbox"
-                className="absolute z-20 mt-1.5 w-full overflow-hidden rounded-lg border border-line bg-card shadow-xl shadow-black/60"
+                className="absolute z-20 mt-1.5 w-full overflow-hidden rounded-lg border border-line bg-card shadow-xl shadow-blue-900/20"
               >
                 {TEMPLATE_NAMES.map((name) => (
                   <li key={name}>
@@ -123,7 +123,7 @@ export default function LeftPanel({
                         setActiveTemplate(name);
                         setTemplatesOpen(false);
                       }}
-                      className={`flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-[13px] transition-colors hover:bg-white/[0.04] ${
+                      className={`flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-[13px] transition-colors hover:bg-blue-50 ${
                         activeTemplate === name
                           ? "font-semibold text-amber"
                           : "text-ink"
@@ -146,7 +146,7 @@ export default function LeftPanel({
               setActiveTemplate(null);
             }}
             disabled={!source}
-            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-card-2 px-3 text-[12.5px] font-medium text-muted transition-colors hover:border-rose-400/50 hover:text-rose-300 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-card-2 px-3 text-[12.5px] font-medium text-muted transition-colors hover:border-rose-400/50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Eraser className="h-3.5 w-3.5" />
             {t("clear")}
@@ -191,7 +191,7 @@ export default function LeftPanel({
                 onClick={() => setTargetDuration(d)}
                 className={`h-8 flex-1 rounded-md text-[13px] font-semibold transition-colors ${
                   targetDuration === d
-                    ? "bg-amber text-canvas"
+                    ? "bg-amber text-[#0b1b33]"
                     : "text-muted hover:text-ink"
                 }`}
               >
@@ -213,7 +213,7 @@ export default function LeftPanel({
                 onClick={() => setMaxClip(c)}
                 className={`h-8 flex-1 rounded-md text-[13px] font-semibold transition-colors ${
                   maxClip === c
-                    ? "bg-amber text-canvas"
+                    ? "bg-amber text-[#0b1b33]"
                     : "text-muted hover:text-ink"
                 }`}
               >
@@ -249,7 +249,7 @@ export default function LeftPanel({
             {presetOpen && (
               <ul
                 role="listbox"
-                className="absolute z-20 mt-1.5 w-full overflow-hidden rounded-lg border border-line bg-card shadow-xl shadow-black/60"
+                className="absolute z-20 mt-1.5 w-full overflow-hidden rounded-lg border border-line bg-card shadow-xl shadow-blue-900/20"
               >
                 {PRESET_NAMES.map((name) => (
                   <li key={name}>
@@ -261,7 +261,7 @@ export default function LeftPanel({
                         handlePresetChange(name);
                         setPresetOpen(false);
                       }}
-                      className={`flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-[13px] transition-colors hover:bg-white/[0.04] ${
+                      className={`flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-[13px] transition-colors hover:bg-blue-50 ${
                         preset === name
                           ? "font-semibold text-amber"
                           : "text-ink"
@@ -294,7 +294,7 @@ export default function LeftPanel({
                 onClick={() => setLanguage(lang)}
                 className={`h-8 flex-1 rounded-md text-[13px] font-semibold transition-colors ${
                   language === lang
-                    ? "bg-amber text-canvas"
+                    ? "bg-amber text-[#0b1b33]"
                     : "text-muted hover:text-ink"
                 }`}
               >
@@ -315,7 +315,7 @@ export default function LeftPanel({
         type="button"
         onClick={onGenerate}
         disabled={generating}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber text-[15px] font-bold text-canvas shadow-[0_8px_24px_-8px_rgba(245,158,11,0.6)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber text-[15px] font-bold text-[#0b1b33] shadow-[0_8px_24px_-8px_rgba(245,158,11,0.6)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {generating ? (
           <>
