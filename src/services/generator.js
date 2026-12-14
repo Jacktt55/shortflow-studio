@@ -977,6 +977,64 @@ function normaliseScenes(raw, fallbackScenes, language = "English") {
   return ensureUniqueVisuals(scenes);
 }
 
+
+export const DEFAULT_MODELS = {
+  gemini: "gemini-3.5-flash",
+  openai: "gpt-4o-mini",
+  openrouter: "google/gemma-4-26b-a4b-it:free",
+};
+
+const RETIRED_GEMINI_MODELS = new Set(["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"]);
+
+export function normalizeModel(provider, model) {
+  const m = (model || "").trim();
+  if (!m) return DEFAULT_MODELS[provider] || m;
+  if (provider === "gemini" && RETIRED_GEMINI_MODELS.has(m)) return DEFAULT_MODELS.gemini;
+  return m;
+}
+
+/**
+ * Catch the common "key pasted into the wrong provider" mistake by
+ * prefix, without ever echoing the key. Unknown prefixes are allowed
+ * through (providers change key formats); only a prefix that clearly
+ * belongs to another provider is blocked.
+ */
+export function validateApiKey(provider, apiKey) {
+  const key = (apiKey || "").trim();
+  if (!key) return null;
+  const looksGemini = key.startsWith("AIza");
+  const looksOpenRouter = key.startsWith("sk-or-");
+  const looksOpenAI = key.startsWith("sk-") && !looksOpenRouter;
+  if (provider === "gemini" && (looksOpenAI || looksOpenRouter))
+    return "Key ini formatnya key OpenAI/OpenRouter (sk-...), bukan Gemini. Key Gemini dari Google AI Studio biasanya diawali AIza.";
+  if (provider === "openai" && looksGemini)
+    return "Key ini formatnya key Gemini (AIza...), bukan OpenAI. Key OpenAI biasanya diawali sk-.";
+  if (provider === "openai" && looksOpenRouter)
+    return "Key ini formatnya key OpenRouter (sk-or-...), bukan OpenAI. Pilih provider OpenRouter atau pakai key OpenAI (sk-...).";
+  if (provider === "openrouter" && looksGemini)
+    return "Key ini formatnya key Gemini (AIza...), bukan OpenRouter. Key OpenRouter biasanya diawali sk-or-.";
+  if (provider === "openrouter" && looksOpenAI)
+    return "Key ini formatnya key OpenAI (sk-...), bukan OpenRouter. Key OpenRouter biasanya diawali sk-or-.";
+  return null;
+}
+
+function isModelUnavailableError(err) {
+  const msg = String(err?.message || "");
+  return /HTTP 404/.test(msg) || /model.*(not found|no longer available|does not exist|unavailable)/i.test(msg);
+}
+
+/** Retry once with the provider default model when the chosen model is gone. */
+async function withModelFallback(provider, model, run) {
+  const chosen = normalizeModel(provider, model);
+  try {
+    return { result: await run(chosen), modelUsed: chosen, fellBack: false };
+  } catch (err) {
+    const fallback = DEFAULT_MODELS[provider];
+    if (!fallback || chosen === fallback || !isModelUnavailableError(err)) throw err;
+    return { result: await run(fallback), modelUsed: fallback, fellBack: true };
+  }
+}
+
 /**
  * Extract the exact provider error reason from a non-OK response.
  * Gemini, OpenAI, and OpenRouter all return { error: { message } }
@@ -987,13 +1045,23 @@ export async function extractApiError(res, provider) {
   let detail = "";
   try {
     const errData = await res.json();
-    detail = errData?.error?.message || "";
+    detail = (errData?.error?.message || "").replace(/sk-[A-Za-z0-9_-]+/g, "sk-***").replace(/AIza[A-Za-z0-9_-]+/g, "AIza***");
   } catch {
     // Body wasn't JSON — fall through to the status-based message.
   }
+  const hint =
+    res.status === 400
+      ? " Cek format key dan nama model."
+      : res.status === 401 || res.status === 403
+        ? " Key ditolak: salah key, key kena restriction (referrer/IP), atau belum ada billing/quota."
+        : res.status === 404
+          ? " Model tidak ditemukan/pensiun untuk key ini."
+          : res.status === 429
+            ? " Kena rate limit/quota habis, coba lagi nanti atau ganti model."
+            : "";
   return detail
-    ? `${provider} API error (HTTP ${res.status}): ${detail}`
-    : `${provider} API error (HTTP ${res.status})`;
+    ? `${provider} API error (HTTP ${res.status}): ${detail}.${hint}`
+    : `${provider} API error (HTTP ${res.status}).${hint}`;
 }
 
 async function callGemini({ apiKey, model, source, targetDuration, maxClip, language }) {
@@ -1118,7 +1186,7 @@ async function callOpenRouter({ apiKey, model, source, targetDuration, maxClip, 
         { role: "system", content: RETENTION_SYSTEM_PROMPT },
         { role: "user", content: userPrompt },
       ],
-      response_format: { type: "json_object" },
+      // No response_format: many free OpenRouter models reject JSON mode.
       temperature: 0.7,
       max_tokens: 4096,
     }),
@@ -1166,14 +1234,16 @@ export async function testEngineConnection(config) {
   const target = targets[config?.provider];
   if (!target) return { ok: false, message: "No AI provider selected." };
   const apiKey = (target.key || "").trim();
-  const model = (target.model || "").trim() || target.fallbackModel;
+  const model = normalizeModel(config.provider, target.model);
   if (!apiKey) return { ok: false, message: `${target.label} API key is not set.` };
+  const keyProblem = validateApiKey(config.provider, apiKey);
+  if (keyProblem) return { ok: false, message: keyProblem };
 
-  try {
+  const attempt = async (modelToUse) => {
     let res;
     if (config.provider === "gemini") {
       res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelToUse)}:generateContent?key=${encodeURIComponent(apiKey)}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -1207,28 +1277,36 @@ export async function testEngineConnection(config) {
               : {}),
           },
           body: JSON.stringify({
-            model,
+            model: modelToUse,
             messages: [
               {
                 role: "user",
                 content: 'Reply with the JSON object {"ok": true} only.',
               },
             ],
-            // No response_format here: some models reject JSON mode,
-            // and that must not read as a bad key in a connection test.
-            max_tokens: 16,
+            // Same shape as generate: OpenAI gets JSON mode, OpenRouter
+            // does not (free models reject it in both paths).
+            ...(isOpenRouter ? {} : { response_format: { type: "json_object" } }),
+            max_tokens: 64,
           }),
         },
       );
     }
     if (!res.ok) {
-      return { ok: false, message: await extractApiError(res, target.label) };
+      throw new Error(await extractApiError(res, target.label));
     }
+    return true;
+  };
+  try {
+    const { modelUsed, fellBack } = await withModelFallback(config.provider, model, attempt);
     return {
       ok: true,
-      message: `${target.label} connected — ${model} responded successfully.`,
+      message: fellBack
+        ? `${target.label} connected — model ${model} tidak tersedia, fallback ${modelUsed} berhasil. Ganti model ke ${modelUsed} biar permanen.`
+        : `${target.label} connected — ${modelUsed} responded successfully.`,
     };
   } catch (err) {
+    if (/API error \(HTTP/.test(err?.message || "")) return { ok: false, message: err.message };
     return {
       ok: false,
       message: `Could not reach ${target.label}: ${err?.message || "network error"}`,
@@ -1258,36 +1336,24 @@ export async function generateBlueprint({
 
   try {
     let raw;
+    const providerKey = engineConfig[`${engineConfig.provider}Key`];
+    const keyProblem = validateApiKey(engineConfig.provider, providerKey);
+    if (keyProblem) throw new Error(keyProblem);
     if (engineConfig.provider === "gemini") {
       if (!(engineConfig.geminiKey || "").trim()) throw new Error("Gemini API key is not set.");
-      raw = await callGemini({
-        apiKey: engineConfig.geminiKey,
-        model: (engineConfig.geminiModel || "").trim() || "gemini-3.5-flash",
-        source,
-        targetDuration,
-        maxClip,
-        language,
-      });
+      raw = (await withModelFallback("gemini", engineConfig.geminiModel, (model) =>
+        callGemini({ apiKey: engineConfig.geminiKey, model, source, targetDuration, maxClip, language }),
+      )).result;
     } else if (engineConfig.provider === "openai") {
       if (!(engineConfig.openaiKey || "").trim()) throw new Error("OpenAI API key is not set.");
-      raw = await callOpenAI({
-        apiKey: engineConfig.openaiKey,
-        model: (engineConfig.openaiModel || "").trim() || "gpt-4o-mini",
-        source,
-        targetDuration,
-        maxClip,
-        language,
-      });
+      raw = (await withModelFallback("openai", engineConfig.openaiModel, (model) =>
+        callOpenAI({ apiKey: engineConfig.openaiKey, model, source, targetDuration, maxClip, language }),
+      )).result;
     } else if (engineConfig.provider === "openrouter") {
       if (!(engineConfig.openrouterKey || "").trim()) throw new Error("OpenRouter API key is not set.");
-      raw = await callOpenRouter({
-        apiKey: engineConfig.openrouterKey,
-        model: (engineConfig.openrouterModel || "").trim() || "google/gemma-4-26b-a4b-it:free",
-        source,
-        targetDuration,
-        maxClip,
-        language,
-      });
+      raw = (await withModelFallback("openrouter", engineConfig.openrouterModel, (model) =>
+        callOpenRouter({ apiKey: engineConfig.openrouterKey, model, source, targetDuration, maxClip, language }),
+      )).result;
     } else {
       return heuristicResult();
     }

@@ -12,9 +12,9 @@ import {
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
-import { testEngineConnection } from "../services/generator.js";
+import { testEngineConnection, validateApiKey } from "../services/generator.js";
 
-const GEMINI_MODEL_CHIPS = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.0-flash"];
+const GEMINI_MODEL_CHIPS = ["gemini-3.5-flash"];
 
 export default function ApiEngineModal({ open, config, onClose, onSave, t }) {
   const [local, setLocal] = useState(config);
@@ -263,6 +263,13 @@ export default function ApiEngineModal({ open, config, onClose, onSave, t }) {
               {t("openrouterNote")}
             </p>
           </div>
+        )}
+
+        {local.provider !== "heuristic" && validateApiKey(local.provider, local[`${local.provider}Key`]) && (
+          <p className="mb-3 flex items-start gap-1.5 rounded-lg border border-amber/40 bg-amber/10 px-3 py-2 text-[12.5px] leading-relaxed text-amber">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{validateApiKey(local.provider, local[`${local.provider}Key`])}</span>
+          </p>
         )}
 
         {local.provider !== "heuristic" && (

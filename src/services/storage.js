@@ -102,7 +102,7 @@ export function loadEngineConfig() {
     // gemini-2.5-flash was retired by Google ("no longer available to new
     // users", HTTP 404) — migrate stored configs to the working model.
     const geminiModel =
-      parsed.geminiModel === "gemini-2.5-flash" ? "gemini-3.5-flash" : parsed.geminiModel || "gemini-3.5-flash";
+      ["gemini-2.5-flash", "gemini-2.0-flash"].includes(parsed.geminiModel) ? "gemini-3.5-flash" : parsed.geminiModel || "gemini-3.5-flash";
     return {
       provider: parsed.provider || "heuristic",
       geminiKey: parsed.geminiKey || "",
