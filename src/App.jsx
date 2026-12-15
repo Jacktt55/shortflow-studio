@@ -672,7 +672,7 @@ export default function App() {
                   ? "Bikin Short yang ditonton sampai habis"
                   : "Make Shorts people watch to the end"}
               </h1>
-              <p className="mt-2 max-w-xl text-[14px] leading-relaxed text-blue-100">
+              <p className="mt-2 max-w-xl text-[14px] leading-relaxed text-muted">
                 {uiLang === "id"
                   ? "Satu materi jadi blueprint scene, skor retensi, dan ekspor siap produksi."
                   : "One source becomes a scene blueprint, retention score, and production-ready exports."}

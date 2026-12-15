@@ -1,18 +1,23 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: rgba(3, 16, 42, 0.62);
-  --color-card: rgba(7, 24, 56, 0.72);
-  --color-card-2: rgba(13, 38, 82, 0.78);
-  --color-line: rgba(110, 176, 255, 0.24);
-  --color-ink: #f8fafc;
-  --color-muted: #94a3b8;
-  --color-faint: #64748b;
-  --color-amber: #f59e0b;
+  /* Orpheuzkaze tokens (dembrandt extraction): lime on near-black, violet AI accent. */
+  --color-canvas: rgba(8, 8, 10, 0.62);
+  --color-card: rgba(18, 18, 23, 0.72);
+  --color-card-2: rgba(23, 23, 29, 0.78);
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-ink: #f2f1ec;
+  --color-muted: #9a9aa3;
+  --color-faint: #8a8a94;
+  --color-amber: #d6ff3d;
   --color-emerald: #10b981;
-  --color-brand: #0064e0;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --color-brand: #9b7bff;
+  --font-sans: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.375rem;
+  --radius-2xl: 1.375rem;
 }
 
 html,
@@ -22,7 +27,7 @@ body,
 }
 
 body {
-  background: #020d24;
+  background: #08080a;
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -30,7 +35,7 @@ body {
 }
 
 ::selection {
-  background: rgba(245, 158, 11, 0.35);
+  background: rgba(214, 255, 61, 0.35);
 }
 
 * {
@@ -78,22 +83,12 @@ body {
 }
 
 .font-display { font-family: var(--font-display); }
-/* One continuous blue gradient for the whole page: bright blue hero peak
-   easing into deep navy workspace, no hard color cut between sections. */
+/* One continuous near-black page with violet/lime glows, no hard color cut. */
 .page-gradient {
   background:
-    radial-gradient(1100px 520px at 85% 240px, rgba(0, 183, 241, 0.35), rgba(0, 183, 241, 0) 70%),
-    linear-gradient(
-      180deg,
-      #020b33 0px,
-      #003a9e 340px,
-      #0064e0 640px,
-      #00a8e8 860px,
-      #0a4d99 1120px,
-      #062a5c 1480px,
-      #031737 2100px,
-      #020d24 100%
-    );
+    radial-gradient(1100px 520px at 85% 240px, rgba(155, 123, 255, 0.22), rgba(155, 123, 255, 0) 70%),
+    radial-gradient(900px 480px at 10% 900px, rgba(214, 255, 61, 0.07), rgba(214, 255, 61, 0) 70%),
+    linear-gradient(180deg, #0e0e12 0px, #08080a 640px, #08080a 100%);
 }
 
 /* Keyboard focus is always visible, on every control. */

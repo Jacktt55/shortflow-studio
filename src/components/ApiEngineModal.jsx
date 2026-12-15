@@ -315,7 +315,7 @@ export default function ApiEngineModal({ open, config, onClose, onSave, t }) {
           <button
             type="button"
             onClick={handleSave}
-            className="min-h-11 w-full rounded-lg bg-amber px-4 py-2.5 text-[14px] font-bold leading-snug text-[#02113f] transition-colors hover:brightness-110 sm:w-auto sm:flex-1"
+            className="min-h-11 w-full rounded-lg bg-amber px-4 py-2.5 text-[14px] font-bold leading-snug text-[#0b0b0b] transition-colors hover:brightness-110 sm:w-auto sm:flex-1"
           >
             {t("saveEngine")}
           </button>

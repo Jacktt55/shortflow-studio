@@ -68,7 +68,7 @@ export default function SceneCard({
     <article id={`scene-card-${scene.sceneId}`}
       className={`animate-fade-up rounded-xl border bg-card p-4 transition-colors ${
         isActive
-          ? "border-amber/70 shadow-[0_0_0_1px_rgba(245,158,11,0.4),0_8px_28px_-12px_rgba(245,158,11,0.5)]"
+          ? "border-amber/70 shadow-[0_0_0_1px_rgba(214,255,61,0.4),0_8px_28px_-12px_rgba(214,255,61,0.5)]"
           : "border-line"
       }`}
     >
